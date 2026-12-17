@@ -164,7 +164,7 @@ test('the drafts index only shows the current users own drafts', function () {
     expect($response->viewData('drafts')->pluck('id')->all())->toBe([$mine->id]);
 });
 
-test('the sender sees their sealed letter in the thread but not their draft; the recipient sees neither', function () {
+test('only the sender sees their draft and letter in transit', function () {
     $user = User::factory()->create();
     $recipient = User::factory()->create();
 
@@ -176,10 +176,9 @@ test('the sender sees their sealed letter in the thread but not their draft; the
         ->assertDontSee('Sealed')
         ->assertSee('In transit')
         ->assertSee('A real sealed letter.')
-        ->assertDontSee('Still just a draft.')
-        ->assertDontSee('not sent')
-        ->assertDontSee('Edit draft')
-        ->assertDontSee(route('messages.edit', $draft));
+        ->assertSee('Still just a draft.')
+        ->assertSee('Continue writing')
+        ->assertSee(route('messages.edit', $draft));
 
     $this->actingAs($recipient)->get(route('correspondence.show', $user))
         ->assertOk()
@@ -187,7 +186,7 @@ test('the sender sees their sealed letter in the thread but not their draft; the
         ->assertDontSee('Still just a draft.');
 });
 
-test('a thread with only a draft shows the empty state, not the draft', function () {
+test('a draft creates a private thread even before the first letter is sent', function () {
     $user = User::factory()->create();
     $recipient = User::factory()->create();
 
@@ -195,8 +194,12 @@ test('a thread with only a draft shows the empty state, not the draft', function
 
     $this->actingAs($user)->get(route('correspondence.show', $recipient))
         ->assertOk()
-        ->assertSee('Nothing here yet.')
-        ->assertDontSee('Only a draft so far.');
+        ->assertDontSee('Nothing here yet.')
+        ->assertSee('Only a draft so far.');
+    $this->get('/correspondence')->assertSee(route('correspondence.show', $recipient))->assertSeeText('Draft');
+    $this->actingAs($recipient)->get('/correspondence')->assertDontSee(route('correspondence.show', $user));
+    $this->get(route('correspondence.show', $user))->assertDontSee('Only a draft so far.');
+
 });
 
 test('an undelivered letter shows when it arrives', function () {
@@ -215,7 +218,7 @@ test('an undelivered letter shows when it arrives', function () {
         ->assertOk()
         ->assertSee('In transit')
         ->assertSee('Arrives')
-        ->assertSee('Friday 14 August, 12:00 UTC');
+        ->assertSee('Tuesday 11 August, 12:00 UTC');
 });
 
 test('the compose page says when a letter sealed now will arrive', function () {
@@ -224,7 +227,7 @@ test('the compose page says when a letter sealed now will arrive', function () {
     $this->actingAs(User::factory()->create())->get(route('messages.create'))
         ->assertOk()
         ->assertSee('Seal now and it arrives')
-        ->assertSee('Friday 14 August, 12:00 UTC');
+        ->assertSee('Tuesday 11 August, 12:00 UTC');
 });
 
 

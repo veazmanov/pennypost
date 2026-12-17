@@ -1,90 +1,82 @@
 import axios from 'axios';
 
-function selectedText(element) {
-    const selection = window.getSelection();
-    return selection.rangeCount && element.contains(selection.getRangeAt(0).commonAncestorContainer)
-        ? selection.toString().trim() : '';
-}
-
-export function journalNote(url, me) {
+export function journalNote(createUrl, url, version, day) {
+    let pending;
     return {
-        editing: false, marking: false, passage: '', name: '', friend: null, people: [], error: '',
-        selectText() {
-            this.passage = selectedText(this.$refs.note);
-        },
-        startMark() {
-            this.passage = selectedText(this.$refs.note) || this.passage || this.$refs.note.textContent;
-            this.marking = true;
-        },
-        async search() {
-            const q = this.name.trim();
-            this.people = [];
-            this.error = '';
-            if (!q || this.friend) return;
-            try {
-                const { data } = await axios.get(url, { params: { q } });
-                if (q !== this.name.trim() || this.friend) return;
-                this.people = data.filter(person => person.id !== me);
-                if (!this.people.length) this.error = 'No friends found.';
-            } catch {
-                this.error = 'Could not search. Try again.';
-            }
-        },
-    };
-}
-
-export function journalReader(url) {
-    return {
-        entries: [], reminders: [], page: 1, more: false, expanded: false, error: '', serial: 0,
+        url, version, saving: false, failed: false, timer: null,
+        saved: '', status: 'Private · Saves automatically',
         init() {
-            this.$watch('recipientId', () => this.forFriend());
-            this.forFriend();
+            this.saved = this.$refs.body.value;
         },
-        async forFriend() {
-            const serial = ++this.serial;
-            this.reminders = [];
-            if (!this.recipientId || this.toSelf) return;
-            try {
-                const { data } = await axios.get(url, { params: { friend: this.recipientId } });
-                if (serial === this.serial) this.reminders = data.data;
-            } catch {
-                this.error = 'Could not load reminders.';
+        changed() {
+            clearTimeout(this.timer);
+            this.status = 'Unsaved changes';
+            this.timer = setTimeout(() => this.save(), 800);
+        },
+        save() {
+            clearTimeout(this.timer);
+            if (!pending) {
+                pending = this.persist().finally(() => { pending = null; });
             }
+            return pending;
         },
-        async browse(page) {
-            this.error = '';
-            try {
-                const { data } = await axios.get(url, { params: { page } });
-                this.entries = data.data;
-                this.page = page;
-                this.more = !!data.next_page_url;
-                this.expanded = true;
-            } catch {
-                this.error = 'Could not open your journal. Try again.';
-            }
-        },
-        insertSelection(node) {
-            this.insert(selectedText(node));
-        },
-        insert(text) {
-            if (!text) {
-                this.error = 'Select the passage you want to include first.';
+        async persist() {
+            const body = this.$refs.body.value;
+            if (body === this.saved) {
+                this.failed = false;
+                this.status = this.url ? 'Saved' : 'Private · Saves automatically';
                 return;
             }
-            const field = document.getElementById('body');
-            const pos = field.selectionStart;
-            const before = field.value.slice(0, pos);
-            const after = field.value.slice(pos);
-            const addition = (before && !before.endsWith('\n') ? '\n\n' : '') + text
-                + (after && !after.startsWith('\n') ? '\n\n' : '');
-            if (field.value.length + addition.length > field.maxLength) {
-                this.error = 'This would exceed the letter limit. Select a shorter passage.';
+            if (!body.trim()) {
+                this.status = 'Write something or use Delete note to remove this page.';
                 return;
             }
-            this.error = '';
-            field.setRangeText(addition, pos, pos, 'end');
-            field.dispatchEvent(new Event('input', { bubbles: true }));
-            field.focus();
+            this.saving = true;
+            this.failed = false;
+            this.status = 'Saving…';
+            try {
+                const { data } = await axios({
+                    url: this.url || createUrl, method: this.url ? 'put' : 'post',
+                    data: { day, body, version: this.version },
+                    headers: { Accept: 'application/json' }, timeout: 15000,
+                });
+                if (!data.version || !data.url) throw new Error('Invalid save response');
+                this.url = data.url;
+                this.version = data.version;
+                this.saved = body;
+                this.status = 'Saved';
+            } catch (error) {
+                this.failed = true;
+                this.status = [404, 409].includes(error.response?.status)
+                    ? 'This page changed elsewhere. Copy your edits before reloading.'
+                    : 'Could not save. Keep this page open and try again.';
+            } finally {
+                this.saving = false;
+            }
+            if (!this.failed && this.$refs.body.value !== body) await this.persist();
+        },
+        async followLink(event) {
+            if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const link = event.target.closest('a[href]');
+            if (!link || link.target || link.origin !== location.origin) return;
+            if (!this.saving && this.saved === this.$refs.body.value) return;
+            event.preventDefault();
+            await this.save();
+            if (this.saved === this.$refs.body.value) location.assign(link.href);
+        },
+        warnIfUnsaved(event) {
+            if (this.saving || this.saved !== this.$refs.body.value) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        },
+        confirmDelete(event) {
+            if (this.saving || !confirm('Permanently delete this note?')) {
+                event.preventDefault();
+                return;
+            }
+            clearTimeout(this.timer);
+            this.saved = this.$refs.body.value;
         },
     };
 }

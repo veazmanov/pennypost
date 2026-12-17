@@ -54,6 +54,29 @@ class Message extends Model
         $this->save();
     }
 
+    public function journalVersion(): string
+    {
+        return hash('sha256', $this->id.'|'.$this->journal_date.'|'.$this->body);
+    }
+
+    /** Caller holds a transaction. Preserve the existing page when importing self-mail. */
+    public function appendToJournal(User $author, string $date): void
+    {
+        $page = $author->journalEntries()->where('journal_date', $date)->lockForUpdate()->first();
+        if (! $page) {
+            $this->saveJournalEntry($author, $date);
+
+            return;
+        }
+
+        $page->body .= "\n\n".$this->body;
+        $page->enclosures = array_merge($page->enclosures ?? [], $this->enclosures ?? []) ?: null;
+        $page->save();
+        if ($this->exists) {
+            $this->delete();
+        }
+    }
+
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id')->withTrashed();
@@ -141,48 +164,17 @@ class Message extends Model
         });
     }
 
-    /**
-     * Which delivery a letter sealed at $sentAt goes out in: the first
-     * delivery whose cutoff it beats. Each delivery day is the cutoff for
-     * the next delivery, so with Monday, Wednesday and Friday a letter sealed
-     * before Monday (by Sunday night) arrives Wednesday, one sealed before
-     * Wednesday arrives Friday, and one sealed before Friday arrives Monday.
-     */
+    /** First scheduled delivery at least 24 hours after sealing. */
     public static function nextBatchFor(?CarbonInterface $sentAt = null): CarbonImmutable
     {
-        $sentAt = CarbonImmutable::instance($sentAt ?? now())->setTimezone('UTC');
-        $probe = $sentAt->startOfDay();
+        $sealed = CarbonImmutable::instance($sentAt ?? now())->utc();
 
-        for ($i = 0; $i < 21; $i++) {
-            $slot = self::deliveryOn($probe);
-
-            if ($slot && $sentAt->lessThan(self::cutoffFor($slot))) {
-                return $slot;
-            }
-
-            $probe = $probe->addDay();
-        }
-
-        throw new LogicException('No delivery days are configured.');
+        return self::nextDeliveryAt($sealed->addDay());
     }
 
-    /**
-     * The moment a letter must be sealed before to go out in $batch:
-     * midnight UTC at the start of the delivery day before it.
-     */
     public static function cutoffFor(CarbonInterface $batch): CarbonImmutable
     {
-        $probe = CarbonImmutable::instance($batch)->setTimezone('UTC')->startOfDay();
-
-        for ($i = 0; $i < 7; $i++) {
-            $probe = $probe->subDay();
-
-            if (self::deliveryOn($probe)) {
-                return $probe;
-            }
-        }
-
-        throw new LogicException('No delivery days are configured.');
+        return CarbonImmutable::instance($batch)->utc()->subDay();
     }
 
     /**
@@ -199,29 +191,15 @@ class Message extends Model
         return $date->setTime($hour, $minute);
     }
 
-    /**
-     * The schedule in words, built from config — e.g. "Letters are
-     * delivered on Mondays, Wednesdays and Fridays. Seal yours before Monday
-     * and it arrives on Wednesday; seal it before Wednesday and it arrives
-     * on Friday; seal it before Friday and it arrives on Monday."
-     */
     public static function scheduleDescription(): string
     {
-        $days = collect(config('pennypost.delivery_days'))->sort()->values();
-        $name = fn (int $day) => CarbonImmutable::now()->next($day)->format('l');
+        $when = count(config('pennypost.delivery_days')) === 7
+            ? __('every day')
+            : __('on :days', ['days' => self::deliveryDayNames()]);
 
-        $routes = $days->map(fn (int $day, int $i) => [
-            'before' => $name($day),
-            'arrives' => $name($days[($i + 1) % $days->count()]),
-        ]);
-
-        $first = $routes->shift();
-
-        return implode(' ', [
-            __('Letters are delivered on :days.', ['days' => self::deliveryDayNames()]),
-            collect([__('Seal yours before :before and it arrives on :arrives', $first)])
-                ->concat($routes->map(fn ($route) => __('seal it before :before and it arrives on :arrives', $route)))
-                ->implode('; ').'.',
+        return __('The post arrives :when at :time UTC. Each letter travels for at least 24 hours.', [
+            'when' => $when,
+            'time' => config('pennypost.delivery_time'),
         ]);
     }
 

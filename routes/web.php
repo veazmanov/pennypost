@@ -46,12 +46,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/days', 'days')->name('days');
         Route::put('/title', 'title')->name('title');
-        Route::get('/pages', 'pages')->name('pages');
         Route::post('/', 'store')->name('store');
         Route::put('/{entry}', 'store')->name('update');
         Route::delete('/{entry}', 'destroy')->name('destroy');
-        Route::post('/{entry}/marks', 'mark')->name('mark');
-        Route::delete('/{entry}/marks/{mark}', 'unmark')->name('unmark');
     });
 
     Route::get('/correspondence', [MessageController::class, 'index'])->name('correspondence.index');

@@ -22,7 +22,7 @@
         <div class="pp-content-wrap">
             @if ($correspondences->isEmpty())
                 <div class="pp-paper-card p-6 text-sm space-y-3" style="color: var(--ink-soft);">
-                    <p>{{ __("You don't have any delivered correspondence yet.") }}</p>
+                    <p>{{ __("Your correspondence will appear here.") }}</p>
                 </div>
             @else
                 {{-- One sheet with a plain list of names. The dividers run edge to edge in the
@@ -32,17 +32,26 @@
                         <li>
                             <a href="{{ route('correspondence.show', $thread->person) }}"
                                 class="pp-thread-link flex items-baseline justify-between gap-4 px-4 py-4 sm:px-8">
-                                <span class="pp-serif font-medium uppercase" style="color: var(--ink);">
+                                <span class="pp-serif font-medium uppercase min-w-0 break-words" style="color: var(--ink);">
                                     {{ $thread->person->name }}
                                 </span>
-                                <span @class(['pp-mono text-xs', 'font-bold' => $thread->hasUnread]) style="color: var(--ink-soft);"
-                                    title="{{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}">
-                                    {{-- An unread letter in the thread: the count goes bold with a star. --}}
-                                    <span aria-hidden="true">({{ $thread->letterCount }}){{ $thread->hasUnread ? '*' : '' }}</span>
-                                    <span class="sr-only">
-                                        {{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}
-                                        {{ $thread->hasUnread ? __('Unread letters') : '' }}
-                                    </span>
+                                <span class="pp-mono text-xs shrink-0" style="color: var(--ink-soft);">
+                                    @if ($thread->draftCount)
+                                        {{ trans_choice('Draft|:count drafts', $thread->draftCount, ['count' => $thread->draftCount]) }}
+                                    @endif
+                                    @if ($thread->draftCount && $thread->letterCount)
+                                        <span aria-hidden="true"> · </span>
+                                    @endif
+                                    @if ($thread->letterCount)
+                                        <span @class(['font-bold' => $thread->hasUnread])
+                                            title="{{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}">
+                                            <span aria-hidden="true">({{ $thread->letterCount }}){{ $thread->hasUnread ? '*' : '' }}</span>
+                                            <span class="sr-only">
+                                                {{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}
+                                                {{ $thread->hasUnread ? __('Unread letters') : '' }}
+                                            </span>
+                                        </span>
+                                    @endif
                                 </span>
                             </a>
                         </li>

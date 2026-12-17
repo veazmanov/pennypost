@@ -6,10 +6,10 @@ use Carbon\CarbonImmutable;
 test('rescheduling moves letters in the post earlier, never later', function () {
     config(['pennypost.delivery_days' => [CarbonImmutable::MONDAY, CarbonImmutable::THURSDAY]]);
 
-    // Sealed Tuesday under the old Friday schedule: promised Friday 16 Oct.
+    // Sealed Wednesday afternoon under the old Friday schedule: promised Friday 16 Oct.
     // The new rule would say Monday 19 Oct, which is later, so it stays.
     $keepsFriday = Message::factory()->create([
-        'sent_at' => CarbonImmutable::parse('2026-10-13 10:00:00', 'UTC'),
+        'sent_at' => CarbonImmutable::parse('2026-10-14 14:00:00', 'UTC'),
         'scheduled_for' => CarbonImmutable::parse('2026-10-16 12:00:00', 'UTC'),
     ]);
 

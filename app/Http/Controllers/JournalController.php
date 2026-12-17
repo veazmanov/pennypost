@@ -18,13 +18,9 @@ class JournalController extends Controller
             $user->journal_enabled = $request->boolean('enabled');
             $user->save();
             if ($user->journal_enabled) {
-                DB::table('messages')->where('sender_id', $user->id)->whereNull('journal_date')->whereColumn('sender_id', 'recipient_id')->where('is_draft', false)
-                    ->update([
-                        'journal_date' => DB::raw('DATE(COALESCE(sent_at, created_at, CURRENT_TIMESTAMP))'),
-                        'delivered_at' => DB::raw('COALESCE(delivered_at, sent_at, CURRENT_TIMESTAMP)'),
-                        'read_at' => DB::raw('COALESCE(read_at, sent_at, CURRENT_TIMESTAMP)'),
-                    ]);
-
+                $user->sentMessages()->sent()->where('recipient_id', $user->id)->whereNull('journal_date')
+                    ->oldest('sent_at')->oldest('id')->get()
+                    ->each(fn ($letter) => $letter->appendToJournal($user, ($letter->sent_at ?? $letter->created_at ?? today())->toDateString()));
             }
         });
 
@@ -65,8 +61,7 @@ class JournalController extends Controller
     {
         $request->validate(['day' => 'sometimes|date_format:Y-m-d|before_or_equal:today']);
         $day = CarbonImmutable::parse($request->query('day', 'today'));
-        $entries = $request->user()->journalEntries()->where('journal_date', $day->toDateString())
-            ->with('marks.friend:id,name')->oldest('id')->get();
+        $entry = $request->user()->journalEntries()->where('journal_date', $day->toDateString())->first();
         $days = $request->user()->journalEntries()
             ->whereBetween('journal_date', [$day->startOfMonth()->toDateString(), $day->endOfMonth()->toDateString()])
             ->distinct()->pluck('journal_date');
@@ -77,74 +72,47 @@ class JournalController extends Controller
             ->whereBetween('day', [$day->startOfMonth()->toDateString(), $day->endOfMonth()->toDateString()])
             ->pluck('day'));
 
-        return response()->view('journal', compact('entries', 'day', 'days', 'title'))->header('Cache-Control', 'private, no-store');
+        return response()->view('journal', compact('entry', 'day', 'days', 'title'))->header('Cache-Control', 'private, no-store');
     }
 
     public function store(Request $request, ?int $entry = null)
     {
-        $item = $entry ? $request->user()->journalEntries()->findOrFail($entry) : new Message;
         $data = $request->validate([
             'day' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'body' => ['required', 'string', 'max:20000'],
+            'body' => ['required', 'string'],
+            'version' => ['sometimes', 'nullable', 'string'],
         ]);
-        DB::transaction(function () use ($item, $request, $data) {
+
+        $item = DB::transaction(function () use ($request, $data, $entry) {
+            $user = $request->user();
+            $item = $entry ? $user->journalEntries()->lockForUpdate()->findOrFail($entry) : new Message;
+            abort_if($item->exists && $request->has('version') && $item->journalVersion() !== $data['version'], 409);
+            $occupied = $user->journalEntries()->where('journal_date', $data['day'])
+                ->when($entry, fn ($query) => $query->where('id', '!=', $entry))->exists();
+            abort_if($occupied, 409, 'This date already has a note.');
+
             $item->body = $data['body'];
-            $item->saveJournalEntry($request->user(), $data['day']);
-            foreach ($item->marks as $mark) {
-                if (! str_contains(str_replace("\r\n", "\n", $item->body), $mark->body)) {
-                    $mark->delete();
-                }
-            }
+            $item->saveJournalEntry($user, $data['day']);
+
+            return $item;
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'url' => route('journal.update', $item),
+                'version' => $item->journalVersion(),
+            ]);
+        }
 
         return to_route('journal.index', ['day' => $data['day']]);
     }
 
     public function destroy(Request $request, int $entry)
     {
-        $request->user()->journalEntries()->findOrFail($entry)->delete();
-
-        return back();
-    }
-
-    public function mark(Request $request, int $entry)
-    {
         $item = $request->user()->journalEntries()->findOrFail($entry);
-        $data = $request->validate([
-            'friend_id' => ['required', 'integer'],
-            'passage' => ['required', 'string', 'max:20000'],
-        ]);
-        $friend = User::whereNotNull('name')->findOrFail($data['friend_id']);
-        abort_if($friend->is($request->user()), 422);
-        $data['passage'] = str_replace("\r\n", "\n", $data['passage']);
-        if (! str_contains(str_replace("\r\n", "\n", $item->body), $data['passage'])) {
-            return back()->withErrors(['passage' => 'Choose an exact passage from this note.']);
-        }
-        $item->marks()->firstOrCreate(['friend_id' => $friend->id, 'body' => $data['passage']]);
+        abort_if($request->has('version') && $request->input('version') !== $item->journalVersion(), 409);
+        $item->delete();
 
         return back();
-    }
-
-    public function unmark(Request $request, int $entry, int $mark)
-    {
-        $request->user()->journalEntries()->findOrFail($entry)->marks()->findOrFail($mark)->delete();
-
-        return back();
-    }
-
-    public function pages(Request $request)
-    {
-        $request->validate(['friend' => ['nullable', 'integer']]);
-        $entries = $request->user()->journalEntries();
-        if ($request->filled('friend')) {
-            $entries->join('journal_marks', 'journal_marks.message_id', '=', 'messages.id')
-                ->where('journal_marks.friend_id', $request->integer('friend'))
-                ->select('journal_marks.id', 'journal_marks.body', 'journal_date')
-                ->orderByDesc('journal_marks.id');
-        } else {
-            $entries->select('id', 'body', 'journal_date')->orderByDesc('journal_date')->latest('id');
-        }
-
-        return response()->json($entries->simplePaginate(5))->header('Cache-Control', 'private, no-store');
     }
 }

@@ -22,7 +22,7 @@
                         <input type="checkbox" class="pp-checkbox" name="enabled" value="1" @checked($user->journal_enabled)>
                         <span class="pp-serif text-lg">Enable private journal</span>
                     </label>
-                    <p class="text-sm" style="color:var(--ink-soft)">Keep daily notes and mark passages for letters. Turning this on moves letters to yourself into your journal immediately, including any still in the post. Turning it off hides your notes and restores scheduled delivery for new letters to yourself.</p>
+                    <p class="text-sm" style="color:var(--ink-soft)">Write one private, autosaved page per day. Turning this on moves letters to yourself into your journal immediately, including any still in the post. Turning it off hides your notes and restores scheduled delivery for new letters to yourself.</p>
                     <button class="pp-btn pp-btn-solid">Save journal preference</button>
                     @if (session('status') === 'journal-updated')
                         <span role="status">{{ $user->journal_enabled ? 'Journal enabled.' : 'Journal hidden.' }}</span>

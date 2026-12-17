@@ -98,25 +98,7 @@
             </div>
 
             @if (session('status') === 'draft-saved')
-                @php
-                    $cutoffAt = \App\Models\Message::cutoffFor($nextBatch);
-                    $totalMinutes = max(0, (int) now()->diffInMinutes($cutoffAt));
-                    $daysRemaining = intdiv($totalMinutes, 1440);
-                    $hoursRemaining = intdiv($totalMinutes % 1440, 60);
-                    $minutesRemaining = $totalMinutes % 60;
-
-                    $timeRemaining = match (true) {
-                        $totalMinutes < 60 => trans_choice(':count minute|:count minutes', $minutesRemaining, ['count' => $minutesRemaining]),
-                        $daysRemaining === 0 => trans_choice(':count hour|:count hours', $hoursRemaining, ['count' => $hoursRemaining]),
-                        default => trans_choice(':count day|:count days', $daysRemaining, ['count' => $daysRemaining]),
-                    };
-                @endphp
-                <div class="pp-stamp-badge text-sm mb-4" x-show="!toSelf">
-                    {{ __('Draft saved. You have :time to send it in order to have your mail arrive :delivery.', [
-                        'time' => $timeRemaining,
-                        'delivery' => \App\Models\Message::humanDayLabel($nextBatch),
-                    ]) }}
-                </div>
+                <div class="pp-stamp-badge text-sm mb-4">{{ __('Draft saved.') }}</div>
             @endif
 
             <div class="pp-letter-plain pp-letter-bleed px-4 py-6 sm:p-12" :class="{ 'pp-editor-fullscreen': fullscreen }">
@@ -192,12 +174,9 @@
                 </form>
             </div>
 
-            @can('journal')
-                @include('messages.journal')
-            @endcan
             <div class="pp-compose-meta">
                 @can('journal')
-                <p x-show="toSelf" x-cloak class="pp-mono text-xs">Saved immediately to your private journal when you choose Save to journal.</p>
+                <p x-show="toSelf" x-cloak class="pp-mono text-xs">Saving adds this text to today’s private journal page.</p>
                 @endcan
                 <div x-show="!toSelf">
                     <p class="pp-mono text-xs" style="color: var(--ink-soft); margin: 0;">
@@ -205,7 +184,8 @@
                     </p>
                     {{-- Formatted in the browser so it shows in the writer's own time zone. --}}
                     <p class="pp-mono text-xs" style="color: var(--ink-soft); margin: 0;"
-                        x-data="{ arrivesAt: new Date('{{ $nextBatch->toIso8601String() }}') }">
+                        x-data="deliveryPreview(@js($nextBatch->toIso8601String()), @js(config('pennypost.delivery_days')))"
+                        @focus.window="refresh()">
                         {{ __('Seal now and it arrives') }}
                         <span x-text="arrivesAt.toLocaleString(undefined, {
                             weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',

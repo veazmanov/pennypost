@@ -13,7 +13,7 @@ arrived.
 Penny Post brings that rhythm online. Write to someone whenever the
 moment strikes — draft it, come back to it, take your time. Once
 you seal a letter, it waits with everyone else's until the next
-delivery: Mondays, Wednesdays and Fridays at noon UTC, all at once. No
+daily delivery at noon UTC after at least 24 hours in transit. No
 inbox to refresh in between, no indication anything is coming until
 it's there. (The schedule lives in `config/pennypost.php`.)
 

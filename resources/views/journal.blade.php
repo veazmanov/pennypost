@@ -75,55 +75,30 @@
             <p class="pp-mono text-xs mt-3">• Days with notes or a title</p>
         </details>
 
-        <p class="text-sm" style="color:var(--ink-soft)">Only you can see your notes and reminders.</p>
         <x-input-error :messages="$errors->all()" />
-        @foreach ($entries as $entry)
-            <article class="pp-paper-card pp-journal-paper p-6 space-y-4" x-data="journalNote(@js(route('users.search')), {{ auth()->id() }})">
-                <div x-show="!editing">
-                    <div class="pp-serif whitespace-pre-wrap break-words text-xl leading-relaxed" x-ref="note" @mouseup="selectText()" @touchend="selectText()" @keyup="selectText()">{{ $entry->body }}</div>
-                    @foreach ($entry->enclosures ?? [] as $url)
-                        <a class="pp-link block break-all" href="{{ $url }}" rel="noreferrer">{{ $url }}</a>
-                    @endforeach
-                    <div class="flex gap-4 mt-4 text-sm">
-                        <button class="pp-link" @click="startMark()">Something to tell…</button>
-                        <button class="pp-link" @click="editing = true">Edit</button>
-                    </div>
-                </div>
-                <form x-cloak x-show="marking && !editing" method="post" action="{{ route('journal.mark', $entry) }}" class="space-y-3">
-                    @csrf
-                    <label class="block text-sm">Private reminder · select a passage above or trim its ends here
-                        <textarea class="w-full pp-serif" rows="3" name="passage" required x-model="passage"></textarea>
-                    </label>
-                    <input placeholder="Find a friend" aria-label="Find a friend" x-model="name" @input="friend = null" @input.debounce.250ms="search()" autocomplete="off">
-                    <input type="hidden" name="friend_id" :value="friend">
-                    <template x-for="person in people" :key="person.id">
-                        <button type="button" class="block pp-link" @click="friend = person.id; name = person.name; people = []" x-text="person.name"></button>
-                    </template>
-                    <button class="pp-btn pp-btn-ghost" :disabled="!friend">Mark passage</button>
-                    <button type="button" class="pp-link" @click="marking = false">Cancel</button>
-                    <p role="alert" x-text="error"></p>
+        <article class="pp-paper-card pp-journal-paper p-6 sm:p-8"
+            x-data="journalNote(@js(route('journal.store')), @js($entry ? route('journal.update', $entry) : null), @js($entry?->journalVersion()), @js($date))"
+            @click.window="followLink($event)"
+            @beforeunload.window="warnIfUnsaved($event)" @visibilitychange.document="if (document.hidden) save()">
+            <noscript>Enable JavaScript to save journal entries.</noscript>
+            <label for="journal-body" class="sr-only">Journal note</label>
+            <textarea id="journal-body" x-ref="body" rows="10" readonly :readonly="false" @input="changed()" @blur="save()"
+                class="pp-textarea-plain pp-serif text-xl leading-relaxed"
+                style="min-height:16rem;resize:vertical;overflow:auto;field-sizing:content"
+                placeholder="What’s on your mind?">
+{{ $entry?->body }}</textarea>
+            @foreach ($entry->enclosures ?? [] as $url)
+                <a class="pp-link block break-all" href="{{ $url }}" rel="noreferrer">{{ $url }}</a>
+            @endforeach
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p class="pp-mono text-xs" role="status" x-text="status" :style="{color: failed ? 'var(--error-red)' : 'var(--ink-soft)'}"></p>
+                <button class="pp-link" x-cloak x-show="failed" @click="save()">Retry save</button>
+                <form method="post" x-cloak x-show="url" :action="url" @submit="confirmDelete($event)">
+                    @csrf @method('DELETE')
+                    <input type="hidden" name="version" :value="version">
+                    <button class="pp-link pp-destructive text-sm" :disabled="saving">Delete note</button>
                 </form>
-                @foreach ($entry->marks as $mark)
-                    @if ($mark->friend)
-                        <form class="text-sm border-t pt-3" method="post" action="{{ route('journal.unmark', [$entry, $mark]) }}">
-                            @csrf @method('DELETE')
-                            <a class="pp-link" href="{{ route('messages.create', ['to_id'=>$mark->friend_id,'to_name'=>$mark->friend->name]) }}">Write to {{ $mark->friend->name }} →</a>
-                            <span class="break-words">“{{ Str::limit($mark->body, 90) }}”</span>
-                            <button class="pp-link">Unmark</button>
-                        </form>
-                    @endif
-                @endforeach
-                <div x-cloak x-show="editing">
-                    @include('journal-editor', ['note' => $entry])
-                    <form method="post" action="{{ route('journal.destroy', $entry) }}" onsubmit="return confirm('Delete this note and its reminders permanently?')">
-                        @csrf @method('DELETE')
-                        <button class="pp-link pp-destructive text-sm mt-4">Delete note</button>
-                    </form>
-                </div>
-            </article>
-        @endforeach
-        <section class="pp-paper-card pp-journal-paper p-6">
-            @include('journal-editor', ['note' => null])
-        </section>
+            </div>
+        </article>
     </div>
 </x-app-layout>

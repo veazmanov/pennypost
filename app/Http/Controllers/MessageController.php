@@ -9,6 +9,7 @@ use App\Support\LetterExport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -16,23 +17,22 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MessageController extends Controller
 {
-    /**
-     * One tile per person the current user has a correspondence with:
-     * anyone they've exchanged delivered letters with, plus anyone
-     * they've sealed a letter to that's still awaiting delivery. Someone
-     * else's letter to you that hasn't been delivered yet never counts —
-     * that would spoil the whole "no peeking before post day" premise.
-     */
+    /** Include addressed drafts only for their author, without counting them as sent. */
     public function index(Request $request): View
     {
         $userId = $request->user()->id;
 
         $messages = Message::query()
-            ->visibleTo($userId)
             ->whereNull('journal_date')
+            ->where(function ($query) use ($request, $userId) {
+                $query->where(fn ($letters) => $letters->visibleTo($userId))
+                    ->orWhere(fn ($drafts) => $drafts->drafts()->where('sender_id', $userId)
+                        ->whereNotNull('recipient_id')
+                        ->when($request->user()->journal_enabled, fn ($q) => $q->where('recipient_id', '!=', $userId)));
+            })
             ->with(['sender', 'recipient'])
-            ->orderByDesc('sent_at')
-            ->get(['id', 'sender_id', 'recipient_id', 'sent_at', 'delivered_at', 'read_at']);
+            ->orderByRaw('COALESCE(sent_at, updated_at) DESC')
+            ->get(['id', 'sender_id', 'recipient_id', 'is_draft', 'sent_at', 'delivered_at', 'read_at']);
 
         // Because $messages is already sorted newest-first, the first
         // message groupBy() encounters for each "other person" key is
@@ -45,7 +45,8 @@ class MessageController extends Controller
 
                 return (object) [
                     'person' => $latest->sender_id === $userId ? $latest->recipient : $latest->sender,
-                    'letterCount' => $thread->count(),
+                    'letterCount' => $thread->where('is_draft', false)->count(),
+                    'draftCount' => $thread->where('is_draft', true)->count(),
                     'hasUnread' => $thread->contains(fn (Message $m) => $m->isUnreadBy($userId)),
                 ];
             })
@@ -62,17 +63,7 @@ class MessageController extends Controller
         ]);
     }
 
-    /**
-     * The thread with one person, newest letter first: every delivered
-     * letter between you two, plus any of your own sealed-but-undelivered
-     * letters to them. Their undelivered letters to you are excluded —
-     * those stay hidden until post day. Drafts never appear here; they
-     * live only on the Drafts page.
-     *
-     * Renders the whole thread on one page (no pagination yet) — the
-     * query itself is shaped so a character-budget cursor can be added
-     * later without changing this method's contract.
-     */
+    /** Keep private drafts separate from post, date navigation and read receipts. */
     public function show(Request $request, User $person): View|RedirectResponse
     {
         if ($request->user()->journal_enabled && $person->is($request->user())) {
@@ -98,6 +89,8 @@ class MessageController extends Controller
         return view('correspondence.show', [
             'person' => $person,
             'letters' => $letters,
+            'drafts' => $request->user()->sentMessages()->drafts()
+                ->where('recipient_id', $person->id)->latest('updated_at')->get(),
         ]);
     }
 
@@ -312,20 +305,21 @@ class MessageController extends Controller
         if ($request->user()->journal_enabled && (int) $validated['recipient_id'] === $userId) {
             $message->body = $validated['body'];
             $message->enclosures = $validated['enclosures'] ?? null;
-            $message->saveJournalEntry($request->user(), today()->toDateString());
+            DB::transaction(fn () => $message->appendToJournal($request->user(), today()->toDateString()));
 
             return to_route('journal.index')
                 ->with('clearLocalDraft', $this->localDraftKeys($message, $wasNew));
         }
 
+        $sealedAt = now();
         $message->sender_id = $userId;
         $message->fill([
             'recipient_id' => $validated['recipient_id'],
             'body' => $validated['body'],
             'enclosures' => ! empty($validated['enclosures']) ? $validated['enclosures'] : null,
             'is_draft' => false,
-            'scheduled_for' => Message::nextBatchFor(),
-            'sent_at' => now(),
+            'scheduled_for' => Message::nextBatchFor($sealedAt),
+            'sent_at' => $sealedAt,
         ])->save();
 
         return redirect()

@@ -4,40 +4,47 @@ use App\Actions\AnonymizeUser;
 use App\Models\Message;
 use App\Models\User;
 
-test('multiple notes can be backdated and moved between days', function () {
+test('one page per user per date autosaves without overwriting newer edits', function () {
+    [$user, $other] = User::factory()->count(2)->create(['journal_enabled' => true]);
     $day = today()->subDays(40)->toDateString();
-    $author = User::factory()->create(['journal_enabled' => true]);
-    $this->actingAs($author);
-    foreach (['Early thoughts', 'Late thoughts'] as $body) {
-        $this->post('/journal', compact('day', 'body'))->assertRedirect(route('journal.index', compact('day')));
-    }
-    $this->get('/journal?day='.$day)->assertOk()->assertSeeInOrder(['Early thoughts', 'Late thoughts']);
-    $this->get('/journal')->assertDontSee('Early thoughts');
-    $this->getJson('/journal/pages')->assertJsonCount(2, 'data');
-    $this->put('/journal/'.Message::first()->id, ['day' => today()->toDateString(), 'body' => 'Revised'])->assertRedirect();
-    $this->get('/journal')->assertSee('Revised');
-    $this->post('/journal', ['day' => today()->addDay()->toDateString(), 'body' => 'Future'])->assertSessionHasErrors('day');
+    $note = ['day' => $day, 'body' => 'Morning'];
+    $created = $this->actingAs($user)->postJson('/journal', $note)->assertOk()->json();
+    $this->postJson('/journal', $note)->assertConflict();
+    $edit = ['body' => 'Evening', 'version' => $created['version'], 'day' => $day];
+    $this->putJson($created['url'], $edit)->assertOk();
+    $this->putJson($created['url'], $edit)->assertConflict();
+    $this->get('/journal?day='.$day)->assertSee('Evening')->assertDontSee('Morning');
+    $this->get('/journal')->assertDontSee('Evening');
+    $this->postJson('/journal', ['day' => today()->addDay()->toDateString(), 'body' => 'Future'])->assertUnprocessable();
+    $this->actingAs($other)->postJson('/journal', $note)->assertOk();
+    $this->get('/journal?day='.$day)->assertDontSee('Evening');
+    $this->putJson($created['url'], $edit)->assertNotFound();
+    $this->delete($created['url'])->assertNotFound();
 });
 
-test('passages remain private even from the friend they are marked for', function () {
-    [$author, $friend] = User::factory()->count(2)->create(['journal_enabled' => true]);
-    $day = today()->toDateString();
-    $this->actingAs($author)->post('/journal', ['day' => $day, 'body' => 'Private. Tell about the bookshop.']);
-    $note = Message::sole();
-    $url = '/journal/'.$note->id;
-    $mark = ['friend_id' => $friend->id, 'passage' => 'the bookshop'];
-    $this->post($url.'/marks', $mark)->assertRedirect();
-    $this->get('/journal')->assertOk()->assertSee($friend->name);
-    $reader = '/journal/pages?friend='.$friend->id;
-    $this->getJson($reader)->assertOk()->assertJsonPath('data.0.body', 'the bookshop')->assertDontSee('Private.');
-    $this->actingAs($friend)->getJson($reader)->assertJsonCount(0, 'data');
-    $this->getJson('/journal/pages')->assertJsonCount(0, 'data');
-    $this->get('/journal')->assertDontSee('bookshop');
-    $this->delete($url)->assertNotFound();
-    $this->put($url, ['day' => $day, 'body' => 'Change'])->assertNotFound();
-    $this->post($url.'/marks', $mark)->assertNotFound();
-    $this->actingAs($author)->put($url, ['day' => $day, 'body' => 'New text'])->assertRedirect();
-    $this->assertDatabaseCount('journal_marks', 0);
+test('self letters and saved drafts append to the existing daily page', function () {
+    $user = User::factory()->create(['journal_enabled' => true]);
+    $this->actingAs($user)->post('/journal', ['day' => today()->toDateString(), 'body' => 'Morning']);
+    $letter = ['recipient_id' => $user->id, 'body' => 'Afternoon', 'enclosures' => ['https://example.org']];
+    $this->post('/messages', ['intent' => 'draft'] + $letter);
+    $this->put('/messages/'.Message::drafts()->sole()->id, ['intent' => 'send'] + $letter)->assertRedirect();
+    $this->post('/messages', ['intent' => 'send', 'body' => 'Evening', 'recipient_id' => $user->id]);
+    expect(Message::sole()->body)->toBe("Morning\n\nAfternoon\n\nEvening")
+        ->and(Message::sole()->enclosures)->toBe(['https://example.org']);
+});
+
+test('enabling the journal combines prior self-mail by date and leaves drafts untouched', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    foreach (['First', 'Second'] as $body) {
+        $this->post('/messages', ['intent' => 'send', 'recipient_id' => $user->id, 'body' => $body]);
+    }
+    $this->post('/messages', ['intent' => 'draft', 'recipient_id' => $user->id, 'body' => 'Third']);
+    $this->patch('/profile/journal', ['enabled' => 1])->assertRedirect();
+    expect($user->journalEntries()->sole()->body)->toBe("First\n\nSecond")
+        ->and(Message::drafts()->sole()->body)->toBe('Third');
+    $this->get('/messages/create')->assertDontSee('Browse journal');
+    $this->get('/journal')->assertDontSee('Something to tell');
 });
 
 test('journal notes export once and are erased on account deletion', function () {
@@ -55,7 +62,6 @@ test('the journal is opt-in and turning it off keeps private notes out of corres
     $user = User::factory()->create();
     $this->actingAs($user)->get('/correspondence')->assertDontSeeText('Journal');
     $this->get('/journal')->assertForbidden();
-    $this->get('/journal/pages')->assertForbidden();
     $this->post('/journal')->assertForbidden();
     $this->post('/messages', ['intent' => 'send', 'recipient_id' => $user->id, 'body' => 'A letter to myself'])
         ->assertRedirect(route('correspondence.show', $user));
@@ -76,13 +82,23 @@ test('days list is private and groups notes under one editable title per date', 
     $this->actingAs($user)->put('/journal/title', ['day' => $day, 'title' => 'First title'])->assertRedirect();
     $this->put('/journal/title', ['day' => $day, 'title' => 'At the bookshop']);
     $this->get('/journal/days')->assertSee('At the bookshop')->assertDontSee('First title');
-    foreach (['One', 'Two'] as $body) {
-        $this->post('/journal', compact('day', 'body'));
-    }
+    $this->post('/journal', ['day' => $day, 'body' => 'One and Two']);
     $this->post('/journal', ['day' => today()->toDateString(), 'body' => 'Three']);
     $list = $this->get('/journal/days')->assertSeeInOrder(['Untitled', 'At the bookshop']);
     expect(substr_count($list->getContent(), 'At the bookshop'))->toBe(1);
     $this->actingAs($other)->get('/journal/days')->assertDontSee('At the bookshop');
     $this->actingAs($user)->put('/journal/title', ['day' => $day, 'title' => '']);
     $this->get('/journal?day='.$day)->assertDontSee('At the bookshop')->assertSee('One')->assertSee('Two');
+});
+
+
+test('autosave preserves paragraph breaks and indentation', function () {
+    $user = User::factory()->create(['journal_enabled' => true]);
+    $day = today()->toDateString();
+    $body = "    First paragraph\n\n";
+    $response = $this->actingAs($user)->postJson('/journal', compact('day', 'body'))->assertOk();
+    expect(Message::sole()->body)->toBe($body);
+    $body .= "Next paragraph\n";
+    $this->putJson($response->json('url'), compact('day', 'body') + ['version' => $response->json('version')])->assertOk();
+    expect(Message::sole()->body)->toBe($body);
 });

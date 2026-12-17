@@ -61,6 +61,17 @@
                         </div>
                     @endif
 
+                    @foreach ($drafts as $draft)
+                        <a href="{{ route('messages.edit', $draft) }}" class="pp-paper-card block p-4 sm:p-6 mb-4">
+                            <p class="pp-mono text-xs" style="color: var(--ink-soft);">
+                                {{ __('Draft') }} · {{ $draft->updated_at->diffForHumans() }}
+                            </p>
+                            <p class="pp-serif text-xl break-words line-clamp-3 my-2">{{ $draft->body !== '' ? $draft->body : __('Empty draft') }}</p>
+                            <span class="pp-link text-sm">{{ __('Continue writing') }} →</span>
+                        </a>
+                    @endforeach
+
+                    @if ($letters->isNotEmpty() || $drafts->isEmpty())
                     <div class="pp-letter-plain pp-letter-bleed">
                         @forelse ($letters as $letter)
                             <div id="letter-{{ $letter->id }}" class="pp-letter-entry px-4 py-8 sm:p-12"
@@ -131,6 +142,8 @@
                             </div>
                         @endforelse
                     </div>
+
+                    @endif
 
                     <x-modal name="letter-menu" maxWidth="sm">
                         <nav class="pp-letter-menu">

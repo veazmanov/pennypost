@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Autosave can run between paragraphs. Preserve the writer's whitespace.
+        $middleware->trimStrings(except: [
+            fn (Request $request) => $request->isMethod('POST') && $request->is('journal')
+                || $request->isMethod('PUT') && $request->is('journal/*') && ! $request->is('journal/title'),
+        ]);
         $middleware->web(append: [
             EnsureProfileIsComplete::class,
         ]);
