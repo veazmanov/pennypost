@@ -20,7 +20,7 @@
     @guest
         <div class="pp-hero-full" x-data="{ loaded: false }" x-init="if ($refs.heroImg.complete) loaded = true">
             <img x-ref="heroImg" src="https://drive.vjbe.net/2026-09-01-a_man_writing_at_a_table_2001.109.6.jpg"
-                alt="{{ __('A man writing a letter at a table') }}" decoding="async" fetchpriority="low"
+                alt="{{ __('A man writing a letter at a table') }}" decoding="async" fetchpriority="high"
                 x-on:load="loaded = true" :class="{ 'pp-hero-img--loaded': loaded }" class="pp-hero-img">
             <div class="pp-hero-overlay"></div>
 

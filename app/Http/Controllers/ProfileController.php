@@ -78,7 +78,7 @@ public function confirmDestroy(Request $request, User $user, AnonymizeUser $anon
         $user = $request->user();
 
 
-$sent = $user->sentMessages()->with('recipient')->orderBy('created_at')->get()
+$sent = $user->sentMessages()->whereNull('journal_date')->with('recipient')->orderBy('created_at')->get()
     ->map(fn ($m) => [
         'to' => $m->recipient->name ?? __('Deleted Account'),
         'body' => $m->body,
@@ -89,7 +89,7 @@ $sent = $user->sentMessages()->with('recipient')->orderBy('created_at')->get()
         'delivered_at' => $m->delivered_at?->toIso8601String(),
     ]);
 
-$received = $user->receivedMessages()->delivered()->with('sender')->orderBy('delivered_at')->get()
+$received = $user->receivedMessages()->whereNull('journal_date')->delivered()->with('sender')->orderBy('delivered_at')->get()
     ->map(fn ($m) => [
         'from' => $m->sender->name ?? __('Deleted Account'),
         'body' => $m->body,
@@ -104,6 +104,8 @@ $received = $user->receivedMessages()->delivered()->with('sender')->orderBy('del
                 'email' => $user->email,
                 'member_since' => $user->created_at->toIso8601String(),
             ],
+            'journal_titles' => \Illuminate\Support\Facades\DB::table('journal_days')->where('user_id', $user->id)->get(['day', 'title']),
+            'journal' => $user->journalEntries()->with('marks.friend:id,name')->oldest('id')->get(),
             'sent_and_draft_letters' => $sent,
             'received_letters' => $received,
         ];

@@ -18,6 +18,9 @@ class AnonymizeUser
     {
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
+        DB::table('journal_days')->where('user_id', $user->id)->delete();
+        $user->journalEntries()->delete();
+        DB::table('journal_marks')->where('friend_id', $user->id)->delete();
         $user->sentMessages()->drafts()->delete();
 
         $user->forceFill([

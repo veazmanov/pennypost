@@ -13,6 +13,23 @@
                 </div>
             </div>
 
+            <form method="post" action="{{ route('journal.preference') }}" class="p-4 sm:p-8 pp-letter-card">
+                @csrf
+                @method('PATCH')
+                <div class="max-w-xl space-y-3">
+                    <input type="hidden" name="enabled" value="0">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="pp-checkbox" name="enabled" value="1" @checked($user->journal_enabled)>
+                        <span class="pp-serif text-lg">Enable private journal</span>
+                    </label>
+                    <p class="text-sm" style="color:var(--ink-soft)">Keep daily notes and mark passages for letters. Turning this on moves letters to yourself into your journal immediately, including any still in the post. Turning it off hides your notes and restores scheduled delivery for new letters to yourself.</p>
+                    <button class="pp-btn pp-btn-solid">Save journal preference</button>
+                    @if (session('status') === 'journal-updated')
+                        <span role="status">{{ $user->journal_enabled ? 'Journal enabled.' : 'Journal hidden.' }}</span>
+                    @endif
+                </div>
+            </form>
+
             <div class="p-4 sm:p-8 pp-letter-card">
                 <div class="max-w-xl">
                     <h2 class="text-lg pp-serif font-medium" style="color: var(--ink);">

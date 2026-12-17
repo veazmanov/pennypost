@@ -27,8 +27,14 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'journal_enabled' => 'boolean',
             'email_verified_at' => 'datetime',
         ];
+    }
+
+    public function journalEntries(): HasMany
+    {
+        return $this->sentMessages()->whereColumn('sender_id', 'recipient_id')->whereNotNull('journal_date');
     }
 
     public function sentMessages(): HasMany

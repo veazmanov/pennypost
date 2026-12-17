@@ -24,8 +24,8 @@ test('a user can compose a message to another user', function () {
     expect(Message::first()->delivered_at)->toBeNull();
 });
 
-test('a user can send a letter to themselves, and it arrives on post day like any other', function () {
-    $user = User::factory()->create(['name' => 'Ada Lovelace']);
+test('a user can send a letter to themselves, and it becomes a journal note immediately', function () {
+    $user = User::factory()->create(['name' => 'Ada Lovelace', 'journal_enabled' => true]);
 
     $response = $this->actingAs($user)->post('/messages', [
         'intent' => 'send',
@@ -34,28 +34,14 @@ test('a user can send a letter to themselves, and it arrives on post day like an
     ]);
 
     $response->assertSessionHasNoErrors();
-    $response->assertRedirect(route('correspondence.show', $user));
-
+    $response->assertRedirect(route('journal.index'));
     $letter = Message::sole();
-    expect($letter->sender_id)->toBe($user->id);
-    expect($letter->recipient_id)->toBe($user->id);
-    expect($letter->is_draft)->toBeFalse();
-    expect($letter->scheduled_for->equalTo(Message::nextBatchFor($letter->sent_at)))->toBeTrue();
-    expect($letter->delivered_at)->toBeNull();
-
-    $this->travelTo($letter->scheduled_for);
-    $this->artisan('messages:deliver')->assertSuccessful();
-    expect($letter->fresh()->isDelivered())->toBeTrue();
-
-    $this->actingAs($user)->get(route('correspondence.show', $user))
-        ->assertOk()
-        ->assertSee('Talking to myself.');
-
-    // The thread with yourself is one tile, not one for each direction.
-    $index = $this->actingAs($user)->get(route('correspondence.index'))
-        ->assertOk()
-        ->assertSeeTextInOrder(['Ada Lovelace', '(1)']);
-    expect(substr_count($index->getContent(), 'href="'.route('correspondence.show', $user).'"'))->toBe(1);
+    expect($letter->journal_date)->toBe(today()->toDateString())
+        ->and($letter->isDelivered())->toBeTrue()
+        ->and($letter->isUnreadBy($user))->toBeFalse();
+    $this->get(route('correspondence.show', $user))->assertRedirect(route('journal.index'));
+    $this->get('/journal')->assertOk()->assertSee('Talking to myself.');
+    $this->get('/correspondence')->assertDontSee(route('correspondence.show', $user));
 });
 
 test('user search includes yourself so you can address a letter to yourself', function () {

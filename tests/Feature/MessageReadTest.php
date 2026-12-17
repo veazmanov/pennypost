@@ -11,7 +11,7 @@ test('a thread with an unread letter gets a bold, starred count on My correspond
     $this->actingAs($user)->get(route('correspondence.index'))
         ->assertOk()
         ->assertSee('font-bold', false)
-        ->assertSeeText('(1)*');
+        ->assertSeeText('(1)*')->assertSeeText('Unread letters');
 });
 
 test('opening a thread marks the letters to you as read', function () {

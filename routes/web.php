@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\JournalController;
 use App\Http\Controllers\PublicProfileController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\ProfileController;
@@ -20,7 +21,7 @@ Route::get('/', function () {
 
 Route::get('/about', function () {
     return view('about', [
-        'deliveredCount' => Message::delivered()->sent()->count(),
+        'deliveredCount' => Message::whereNull('journal_date')->delivered()->sent()->count(),
         'inTransitCount' => Message::sent()->undelivered()->count(),
         // Members who finished onboarding — the same definition the directory uses.
         'memberCount' => User::whereNotNull('name')->count(),
@@ -40,6 +41,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/profile/export', [ProfileController::class, 'export'])->name('profile.export');
     
+    Route::patch('/profile/journal', [JournalController::class, 'preference'])->name('journal.preference');
+    Route::controller(JournalController::class)->middleware('can:journal')->prefix('journal')->name('journal.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/days', 'days')->name('days');
+        Route::put('/title', 'title')->name('title');
+        Route::get('/pages', 'pages')->name('pages');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{entry}', 'store')->name('update');
+        Route::delete('/{entry}', 'destroy')->name('destroy');
+        Route::post('/{entry}/marks', 'mark')->name('mark');
+        Route::delete('/{entry}/marks/{mark}', 'unmark')->name('unmark');
+    });
+
     Route::get('/correspondence', [MessageController::class, 'index'])->name('correspondence.index');
     Route::get('/correspondence/{person}', [MessageController::class, 'show'])->name('correspondence.show');
 

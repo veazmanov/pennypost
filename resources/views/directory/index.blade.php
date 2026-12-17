@@ -9,7 +9,7 @@
         <div class="pp-content-wrap space-y-4">
             <div class="flex items-center justify-between gap-4 flex-wrap">
                 <form method="GET" action="{{ route('directory.index') }}" class="flex-1" style="min-width: 220px;">
-                    <x-text-input type="text" name="q" value="{{ $query }}" placeholder="{{ __('Search by name…') }}"
+                    <x-text-input type="text" name="q" aria-label="Search by name" value="{{ $query }}" placeholder="{{ __('Search by name…') }}"
                         class="w-full" />
                 </form>
                 <p class="pp-mono text-xs whitespace-nowrap" style="color: var(--ink-soft);">

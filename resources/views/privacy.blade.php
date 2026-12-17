@@ -58,7 +58,7 @@
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Letters and drafts') }}</h3>
                         <p class="pp-stamp-body">
-                            {{ __('The content of letters you send and receive, and any drafts you\'ve started. Drafts are only visible to you. Sent letters are visible to you and the person you wrote to.') }}
+                            {{ __('The content of letters you send and receive, and any drafts you\'ve started. Journal notes and the passages you mark for friends are stored with your account. Only you can see your drafts, journal and reminders. Sent letters are visible to you and the person you wrote to.') }}
                         </p>
                     </div>
                     <div>
@@ -130,7 +130,7 @@
                     <h2 class="pp-h2 pp-serif">{{ __('Retention') }}</h2>
                 </div>
                 <p class="pp-lede" style="margin-bottom: 0;">
-                    {{ __('Your account data is kept for as long as your account is active. Drafts are deleted immediately if you delete them, or if you delete your account entirely. Sent letters remain visible to the person you sent them to even after you delete your account, since a letter you\'ve already sent is something the recipient has a right to keep — much like a paper letter someone has already received.') }}
+                    {{ __('Your account data is kept for as long as your account is active. Journal notes, reminders and drafts are deleted immediately if you delete them, or if you delete your account entirely. Sent letters remain visible to the person you sent them to even after you delete your account, since a letter you\'ve already sent is something the recipient has a right to keep — much like a paper letter someone has already received.') }}
                 </p>
             </section>
 
@@ -150,7 +150,7 @@
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Erasure') }}</h3>
                         <p class="pp-stamp-body">
-                            {{ __('You can delete your account at any time from your Preferences. Your drafts are deleted permanently, and your account is anonymized. As noted above, letters you\'ve already sent remain visible to their recipients.') }}
+                            {{ __('You can delete your account at any time from your Preferences. Your journal, reminders and drafts are deleted permanently, and your account is anonymized. As noted above, letters you\'ve already sent remain visible to their recipients.') }}
                         </p>
                     </div>
                     <div>

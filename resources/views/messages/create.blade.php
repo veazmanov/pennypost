@@ -15,7 +15,7 @@
             </div>
 
             {{-- On phones these move to the sticky bar at the foot of the letter. --}}
-            <div class="hidden sm:flex items-center gap-3" x-data="{ submitting: false }"
+            <div class="hidden sm:flex items-center gap-3" x-data="{ submitting: false, toSelf: false }" @journal-mode.window="toSelf = $event.detail"
                 x-on:letter-submitting.window="submitting = true">
                 <button type="button" @click="$dispatch('toggle-fullscreen')" class="pp-btn pp-btn-ghost"
                     :disabled="submitting">
@@ -27,7 +27,7 @@
                 </button>
                 <button type="button" @click="$dispatch('request-send')" class="pp-btn pp-btn-solid"
                     style="padding: 11px 28px; font-size: 15px;" :disabled="submitting">
-                    {{ __('Seal & send') }}
+                    <span x-text="toSelf ? 'Save to journal' : 'Seal &amp; send'">Seal &amp; send</span>
                 </button>
             </div>
         </div>
@@ -37,6 +37,7 @@
         @php
             $compose = [
                 'letter' => [
+                    'authorId' => auth()->user()->journal_enabled ? auth()->id() : null,
                     'id' => $letter->id,
                     'body' => old('body', $letter->body ?? ''),
                     'recipientId' => old('recipient_id', $letter->recipient_id ?? request('to_id', '')),
@@ -110,7 +111,7 @@
                         default => trans_choice(':count day|:count days', $daysRemaining, ['count' => $daysRemaining]),
                     };
                 @endphp
-                <div class="pp-stamp-badge text-sm mb-4">
+                <div class="pp-stamp-badge text-sm mb-4" x-show="!toSelf">
                     {{ __('Draft saved. You have :time to send it in order to have your mail arrive :delivery.', [
                         'time' => $timeRemaining,
                         'delivery' => \App\Models\Message::humanDayLabel($nextBatch),
@@ -143,7 +144,7 @@
                                     class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] invisible whitespace-pre min-w-56 pr-[1ch]"
                                     x-text="query || ' '"></span>
                                 {{-- Enter here must never submit: the form's default intent is a draft, so it would quietly save an unaddressed one. --}}
-                                <input id="recipient_name" name="recipient_name" type="text" autocomplete="off"
+                                <input id="recipient_name" placeholder=" " name="recipient_name" type="text" autocomplete="off"
                                     class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] min-w-0"
                                     x-ref="recipient" x-model="query" @input="search()"
                                     @keydown.enter.prevent="if (open && results.length) select(results[0])">
@@ -191,8 +192,14 @@
                 </form>
             </div>
 
+            @can('journal')
+                @include('messages.journal')
+            @endcan
             <div class="pp-compose-meta">
-                <div>
+                @can('journal')
+                <p x-show="toSelf" x-cloak class="pp-mono text-xs">Saved immediately to your private journal when you choose Save to journal.</p>
+                @endcan
+                <div x-show="!toSelf">
                     <p class="pp-mono text-xs" style="color: var(--ink-soft); margin: 0;">
                         {{ __('Sending is final — letters can\'t be unsent or edited once sealed.') }}
                     </p>
@@ -261,7 +268,7 @@
                 </button>
                 <button type="button" @click="$dispatch('request-send')" class="pp-btn pp-btn-solid"
                     :disabled="submitting">
-                    {{ __('Seal & send') }}
+                    <span x-text="toSelf ? 'Save to journal' : 'Seal &amp; send'">Seal &amp; send</span>
                 </button>
             </div>
 
@@ -273,7 +280,7 @@
                 </button>
                 <button type="button" @click="$dispatch('request-send')" class="pp-btn pp-btn-solid flex-1"
                     :disabled="submitting">
-                    {{ __('Seal & send') }}
+                    <span x-text="toSelf ? 'Save to journal' : 'Seal &amp; send'">Seal &amp; send</span>
                 </button>
             </div>
             <x-modal name="confirm-send" :show="false" maxWidth="md">
@@ -310,7 +317,7 @@
                     @csrf
                     @method('DELETE')
                     <button type="submit"
-                        class="text-xs text-[var(--ink-soft)] hover:text-[var(--error-red)] pp-mono underline">
+                        class="text-sm pp-destructive pp-mono underline">
                         {{ __('Delete this draft') }}
                     </button>
                 </form>

@@ -38,6 +38,7 @@
         --page-bg: var(--paper);
         --paper-card: #242424;
         --line: #3a3a3a;
+        --control-line: #818181;
         --ink-soft: #8f8f8f;
         --ink: #d6d6d6;
 
@@ -47,13 +48,13 @@
 
         /* The two deliberate exceptions — unchanged. */
         --logo-red: #af3029;
-        --error-red: #e5484d;
+        --error-red: #ff8282;
 
         /* Letter — 4 shades, theme-independent */
         --letter-paper: #d8c5a3;
         --letter-paper-card: var(--letter-paper);
         --letter-ink: #161411;
-        --letter-ink-soft: #5b564c;
+        --letter-ink-soft: #514a3e;
         --letter-line: #d8d0be;
 
         /* Accent reuses ink-soft rather than a fifth warm shade — a link
@@ -184,7 +185,7 @@
 
     .pp-btn-ghost {
         color: var(--ink);
-        border-color: var(--line);
+        border-color: var(--control-line);
         background: transparent;
     }
 
@@ -226,7 +227,9 @@
         --ink-soft: var(--letter-ink-soft);
         --line: var(--letter-line);
         --accent: var(--letter-accent);
-        --accent-dark: var(--letter-accent-dark);
+        --error-red: #841f1a;
+        --control-line: var(--letter-ink-soft);
+        color: var(--ink);
 
         background: var(--letter-paper);
         min-height: 70vh; /* new */
@@ -248,7 +251,9 @@
         --ink-soft: var(--letter-ink-soft);
         --line: var(--letter-line);
         --accent: var(--letter-accent);
-        --accent-dark: var(--letter-accent-dark);
+        --error-red: #841f1a;
+        --control-line: var(--letter-ink-soft);
+        color: var(--ink);
 
         background: var(--letter-paper-card);
         position: relative;
@@ -296,7 +301,7 @@
         border: 1.5px solid var(--accent);
         border-radius: 2px;
         padding: 8px 14px;
-        color: var(--accent-dark);
+        color: var(--ink);
     }
 
     /* Form fields */
@@ -335,7 +340,7 @@
     .pp-input {
         width: 100%;
         background: var(--paper);
-        border: 1px solid var(--line);
+        border: 1px solid var(--control-line);
         border-radius: 2px;
         padding: 10px 12px;
         font-size: 15px;
@@ -349,7 +354,9 @@
     }
 
     .pp-checkbox {
-        accent-color: var(--accent);
+        appearance: auto;
+        accent-color: var(--letter-paper);
+        color-scheme: dark;
         width: 16px;
         height: 16px;
     }
@@ -475,7 +482,7 @@
     }
     .pp-kicker {
         font-size: 12px;
-        color: var(--brass);
+        color: var(--ink-soft);
         text-transform: uppercase;
         letter-spacing: 0.14em;
         font-weight: 700;
@@ -636,9 +643,12 @@
     }
     .pp-footer-links {
         display: flex;
-        gap: 20px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 18px;
     }
     .pp-footer-links a {
+        white-space: nowrap;
         font-size: 13px;
         color: var(--ink-soft);
         text-decoration: none;
@@ -687,7 +697,7 @@
         height: 100%;
         object-fit: cover;
         opacity: 0;
-        transition: opacity 7s ease;
+        transition: opacity 450ms ease-out;
     }
 
     .pp-hero-img--loaded {
@@ -800,14 +810,14 @@
         border-radius: 2px;
         padding: 12px 16px;
         margin-top: 24px;
-        color: var(--accent-dark);
+        color: var(--ink);
         font-size: 14px;
         background: var(--paper-card);
     }
 
     .pp-letter-folio {
         font-size: 11px;
-        color: var(--brass);
+        color: var(--ink-soft);
         letter-spacing: 0.08em;
     }
 
@@ -900,8 +910,11 @@ body.pp-fullscreen-editor .pp-page-header {
 /* The cog at the foot of each letter in a thread, and the menu it opens. */
 .pp-letter-menu-btn {
     display: inline-flex;
-    padding: 6px;
-    margin: -6px;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -8px;
     color: var(--ink-soft);
     background: none;
     border: none;
@@ -958,3 +971,95 @@ body.pp-fullscreen-editor .pp-page-header {
 
 }
 
+
+/* Journal pages and the journal reader use dark ink on warm paper. */
+.pp-journal-paper {
+    color: var(--ink);
+    color-scheme: light;
+}
+
+.pp-journal-paper :is(input, textarea:not(.pp-textarea-plain)) {
+    background: transparent;
+    border-color: var(--ink-soft);
+    color: var(--ink);
+}
+
+.pp-journal-paper :is(input, textarea)::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+}
+
+.pp-journal-paper .pp-link {
+    color: var(--ink);
+}
+
+.pp-journal-paper .pp-btn-solid {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+}
+
+.pp-journal-paper .pp-btn-solid:hover {
+    background: var(--ink-soft);
+}
+
+
+/* Preserve a visible focus cue even on the borderless writing surface. */
+:where(a, button, summary, input, textarea, select):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+
+.pp-input-line--flush:focus,
+.pp-textarea-plain:focus {
+    outline: 2px solid var(--ink-soft);
+    outline-offset: 4px;
+}
+
+.pp-input-line--flush:placeholder-shown {
+    box-shadow: inset 0 -1px var(--control-line);
+}
+
+.pp-letter-menu .pp-destructive,
+.pp-journal-paper .pp-destructive,
+.pp-destructive {
+    color: var(--error-red);
+}
+
+.pp-letter-menu .pp-destructive {
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+.pp-day-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    min-height: 44px;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+    .pp-btn, .pp-footer-links a, .pp-journal-paper button, .pp-journal-paper a.pp-link, .pp-journal-paper .grid a,
+    .pp-destructive {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .pp-journal-paper .grid a {
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0s !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    a.pp-paper-card:hover, a.pp-paper-card:focus-visible {
+        transform: none;
+    }
+}

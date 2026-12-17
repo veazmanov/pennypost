@@ -14,6 +14,11 @@
                     <x-nav-link :href="route('correspondence.index')" :active="request()->routeIs('correspondence.*')">
                         {{ __('My correspondence') }}
                     </x-nav-link>
+                    @can('journal')
+                    <x-nav-link :href="route('journal.index')" :active="request()->routeIs('journal.*')">
+                        {{ __('Journal') }}
+                    </x-nav-link>
+                    @endcan
                     <x-nav-link :href="route('directory.index')" :active="request()->routeIs('directory.index')">
                         {{ __('Directory') }}
                     </x-nav-link>
@@ -82,6 +87,11 @@
                 :active="request()->routeIs('correspondence.*')">
                 {{ __('My correspondence') }}
             </x-responsive-nav-link>
+            @can('journal')
+            <x-responsive-nav-link :href="route('journal.index')" :active="request()->routeIs('journal.*')">
+                {{ __('Journal') }}
+            </x-responsive-nav-link>
+            @endcan
             <x-responsive-nav-link :href="route('directory.index')" :active="request()->routeIs('directory.index')">
                 {{ __('Directory') }}
             </x-responsive-nav-link>

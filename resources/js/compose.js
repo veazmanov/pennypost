@@ -9,6 +9,7 @@
  */
 export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, messages }) {
     return {
+        get toSelf() { return Number(this.recipientId) === letter.authorId; },
         query: letter.recipientName,
         recipientId: letter.recipientId,
         lastSelectedQuery: letter.recipientName,
@@ -44,6 +45,9 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
             // Old input (e.g. after a 419) may never have reached the database.
             if (this.draftId && !hasOldInput) this.lastSavedJson = JSON.stringify(this.payload());
             this.restoreLocal();
+            const announce = () => window.dispatchEvent(new CustomEvent('journal-mode', { detail: this.toSelf }));
+            this.$watch('recipientId', announce);
+            this.$nextTick(announce);
 
             ['body', 'query', 'recipientId', 'enclosureUrls'].forEach((field) => {
                 this.$watch(field, () => {
@@ -306,6 +310,11 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
                 return;
             }
 
+            if (this.toSelf) {
+                document.getElementById('intent-field').value = 'send';
+                this.$refs.form.requestSubmit();
+                return;
+            }
             this.$dispatch('open-modal', 'confirm-send');
         },
     };

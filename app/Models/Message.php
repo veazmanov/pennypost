@@ -37,6 +37,23 @@ class Message extends Model
         ];
     }
 
+    public function marks(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(JournalMark::class);
+    }
+
+    public function saveJournalEntry(User $author, string $date): void
+    {
+        $this->sender_id = $this->recipient_id = $author->id;
+        $this->journal_date = $date;
+        $this->is_draft = false;
+        $this->sent_at ??= now();
+        $this->scheduled_for ??= $this->sent_at;
+        $this->delivered_at ??= $this->sent_at;
+        $this->read_at ??= $this->sent_at;
+        $this->save();
+    }
+
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id')->withTrashed();

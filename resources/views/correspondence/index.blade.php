@@ -38,7 +38,11 @@
                                 <span @class(['pp-mono text-xs', 'font-bold' => $thread->hasUnread]) style="color: var(--ink-soft);"
                                     title="{{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}">
                                     {{-- An unread letter in the thread: the count goes bold with a star. --}}
-                                    ({{ $thread->letterCount }}){{ $thread->hasUnread ? '*' : '' }}
+                                    <span aria-hidden="true">({{ $thread->letterCount }}){{ $thread->hasUnread ? '*' : '' }}</span>
+                                    <span class="sr-only">
+                                        {{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}
+                                        {{ $thread->hasUnread ? __('Unread letters') : '' }}
+                                    </span>
                                 </span>
                             </a>
                         </li>

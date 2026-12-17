@@ -13,6 +13,7 @@
         </div>
 
         <div x-show="!sent" x-cloak>
+            <h1 class="pp-serif text-2xl mb-3">{{ __('Log in') }}</h1>
             <p class="text-sm mb-4" style="color: var(--ink-soft);">
                 {{ __("Enter your email and we'll send you a link to log in.") }}
             </p>

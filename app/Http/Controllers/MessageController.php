@@ -29,6 +29,7 @@ class MessageController extends Controller
 
         $messages = Message::query()
             ->visibleTo($userId)
+            ->whereNull('journal_date')
             ->with(['sender', 'recipient'])
             ->orderByDesc('sent_at')
             ->get(['id', 'sender_id', 'recipient_id', 'sent_at', 'delivered_at', 'read_at']);
@@ -72,12 +73,17 @@ class MessageController extends Controller
      * query itself is shaped so a character-budget cursor can be added
      * later without changing this method's contract.
      */
-    public function show(Request $request, User $person): View
+    public function show(Request $request, User $person): View|RedirectResponse
     {
+        if ($request->user()->journal_enabled && $person->is($request->user())) {
+            return to_route('journal.index');
+        }
+
         $userId = $request->user()->id;
 
         $letters = Message::query()
             ->visibleTo($userId)
+            ->whereNull('journal_date')
             ->between($userId, $person)
             ->orderByDesc('sent_at')
             ->get();
@@ -182,6 +188,7 @@ class MessageController extends Controller
     {
         $userId = $request->user()->id;
 
+        abort_if($message->journal_date && ! $request->user()->journal_enabled, 404);
         abort_unless(
             $message->is_draft
                 ? $message->sender_id === $userId
@@ -301,6 +308,15 @@ class MessageController extends Controller
         }
 
         $validated = $validator->validated();
+
+        if ($request->user()->journal_enabled && (int) $validated['recipient_id'] === $userId) {
+            $message->body = $validated['body'];
+            $message->enclosures = $validated['enclosures'] ?? null;
+            $message->saveJournalEntry($request->user(), today()->toDateString());
+
+            return to_route('journal.index')
+                ->with('clearLocalDraft', $this->localDraftKeys($message, $wasNew));
+        }
 
         $message->sender_id = $userId;
         $message->fill([

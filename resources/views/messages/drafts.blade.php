@@ -24,11 +24,12 @@
                             {{ __('Last touched') }} {{ $draft->updated_at->diffForHumans() }}
                         </span>
                     </div>
-                    <p class="mt-2 text-sm line-clamp-2" style="color: var(--ink-soft);">
+                    <p class="mt-2 text-base break-words line-clamp-2" style="color: var(--ink-soft);">
                         {{ $draft->body !== '' ? $draft->body : __('(empty letter)') }}
                     </p>
 
-                    <div class="mt-3 flex justify-end">
+                    <div class="mt-3 flex items-center justify-between">
+                        <a class="pp-link text-sm" href="{{ route('messages.edit', $draft) }}">{{ __('Edit draft') }}</a>
                         <button type="button" class="pp-letter-menu-btn"
                             aria-label="{{ __('Draft options') }}"
                             data-edit="{{ route('messages.edit', $draft) }}"
@@ -64,7 +65,7 @@
                     <a :href="menu.txt" download @click="$dispatch('close-modal', 'draft-menu')">
                         {{ __('Download as TXT') }}
                     </a>
-                    <button type="submit" form="delete-draft-form">{{ __('Delete draft') }}</button>
+                    <button type="submit" form="delete-draft-form" class="pp-destructive">{{ __('Delete draft') }}</button>
                 </nav>
             </x-modal>
         </div>

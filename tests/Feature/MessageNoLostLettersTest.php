@@ -114,13 +114,13 @@ test('a typed name never resolves to a deleted member', function () {
 });
 
 test('a typed name can resolve to yourself', function () {
-    $sender = User::factory()->create(['name' => 'Me Myself']);
+    $sender = User::factory()->create(['name' => 'Me Myself', 'journal_enabled' => true]);
 
     $this->actingAs($sender)->post('/messages', [
         'intent' => 'send',
         'recipient_name' => 'me myself',
         'body' => 'Note to self.',
-    ])->assertRedirect(route('correspondence.show', $sender));
+    ])->assertRedirect(route('journal.index'));
 
     expect(Message::sole()->recipient_id)->toBe($sender->id);
 });
