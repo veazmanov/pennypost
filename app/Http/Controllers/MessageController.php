@@ -8,9 +8,11 @@ use App\Models\Message;
 use App\Models\User;
 use App\Support\LetterExport;
 use App\Support\LetterRecipient;
+use App\Support\LetterRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -30,7 +32,7 @@ class MessageController extends Controller
             ->drafts()
             ->with('recipient')
             ->latest('updated_at')
-            ->paginate(15);
+            ->paginate(config('pennypost.drafts_per_page'));
 
         return view('messages.drafts', ['drafts' => $drafts]);
     }
@@ -44,17 +46,9 @@ class MessageController extends Controller
         ]);
     }
 
-    private function requireOwnDraft(Request $request, Message $message): void
+    public function edit(Message $message): View
     {
-        abort_unless(
-            $message->sender_id === $request->user()->id && $message->is_draft,
-            404
-        );
-    }
-
-    public function edit(Request $request, Message $message): View
-    {
-        $this->requireOwnDraft($request, $message);
+        Gate::authorize('update', $message);
 
         return view('messages.create', [
             'letter' => $message,
@@ -70,7 +64,7 @@ class MessageController extends Controller
 
     public function update(Request $request, Message $message): RedirectResponse
     {
-        $this->requireOwnDraft($request, $message);
+        Gate::authorize('update', $message);
 
         return $this->save($request, $message);
     }
@@ -82,37 +76,23 @@ class MessageController extends Controller
 
     public function autosaveUpdate(Request $request, Message $message): JsonResponse
     {
-        $this->requireOwnDraft($request, $message);
+        Gate::authorize('update', $message);
 
         return $this->autosave($request, $message);
     }
 
-    public function destroy(Request $request, Message $message): RedirectResponse
+    public function destroy(Message $message): RedirectResponse
     {
-        $this->requireOwnDraft($request, $message);
+        Gate::authorize('delete', $message);
 
         $message->delete();
 
         return redirect()->route('messages.drafts')->with('status', 'draft-deleted');
     }
 
-    /**
-     * A letter or draft as a PDF or TXT file. Sealed letters follow the
-     * same rule as the thread page (visibleTo), so nobody can download a
-     * letter before post day that they couldn't read yet; drafts are the
-     * sender's alone.
-     */
-    public function download(Request $request, Message $message, string $format): Response
+    public function download(Message $message, string $format): Response
     {
-        $userId = $request->user()->id;
-
-        abort_if($message->journal_date && ! $request->user()->journal_enabled, 404);
-        abort_unless(
-            $message->is_draft
-                ? $message->sender_id === $userId
-                : Message::visibleTo($userId)->whereKey($message->id)->exists(),
-            404
-        );
+        Gate::authorize('download', $message);
 
         return (new LetterExport($message))->download($format);
     }
@@ -154,22 +134,11 @@ class MessageController extends Controller
             ? __("We couldn't find ':name' — pick them from the suggestions.", ['name' => $typedName])
             : __($notPennyPostMember);
 
-        $enclosureRules = [
-            'enclosures' => ['nullable', 'array', 'max:5'],
-            'enclosures.*' => ['url', 'max:2048'],
-        ];
-        $enclosureMessages = [
-            'enclosures.*.url' => __('One of those links doesn\'t look right.'),
-        ];
-
         if (! $wantsToSend) {
             $validated = $request->validate([
-                'body' => ['nullable', 'string', 'max:'.config('pennypost.max_letter_length')],
-                ...$enclosureRules,
-            ], [
-                'body.max' => __('You have run out of ink.'),
-                ...$enclosureMessages,
-            ]);
+                'body' => LetterRules::body(),
+                ...LetterRules::enclosures(),
+            ], LetterRules::messages());
 
             $recipientId = $recipient->idForDraft();
             ($this->saveDraft)($message, $userId, $recipientId, $validated['body'] ?? '', $validated['enclosures'] ?? []);
@@ -194,13 +163,12 @@ class MessageController extends Controller
                 'integer',
                 Rule::exists('users', 'id')->whereNull('deleted_at'),
             ],
-            'body' => ['required', 'string', 'max:'.config('pennypost.max_letter_length')],
-            ...$enclosureRules,
+            'body' => LetterRules::body(required: true),
+            ...LetterRules::enclosures(),
         ], [
             'recipient_id.required' => $missingRecipient,
             'recipient_id.exists' => $notPennyPostMember,
-            'body.max' => __('You have run out of ink.'),
-            ...$enclosureMessages,
+            ...LetterRules::messages(),
         ]);
 
         if ($selfBlocked) {
@@ -216,7 +184,7 @@ class MessageController extends Controller
                 $userId,
                 $recipientId,
                 is_string($body) ? $body : '',
-                $this->saveDraft->validEnclosures($request->input('enclosures', [])),
+                LetterRules::recoverEnclosures($request->input('enclosures', [])),
             );
 
             return redirect()
@@ -252,12 +220,10 @@ class MessageController extends Controller
     protected function autosave(Request $request, Message $message): JsonResponse
     {
         $validated = $request->validate([
-            'body' => ['nullable', 'string', 'max:'.config('pennypost.max_letter_length')],
+            'body' => LetterRules::body(),
             'recipient_name' => ['nullable', 'string', 'max:255'],
             'enclosures' => ['nullable', 'array'],
-        ], [
-            'body.max' => __('You have run out of ink.'),
-        ]);
+        ], LetterRules::messages());
 
         $body = $validated['body'] ?? '';
 
@@ -278,7 +244,7 @@ class MessageController extends Controller
             $userId,
             $recipient->idForDraft(),
             $body,
-            $this->saveDraft->validEnclosures($validated['enclosures'] ?? []),
+            LetterRules::recoverEnclosures($validated['enclosures'] ?? []),
         );
 
         return response()->json([

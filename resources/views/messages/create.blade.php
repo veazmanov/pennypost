@@ -28,10 +28,11 @@
 
     <div class="py-6 sm:py-12">
         @php
+            $journalEnabled = auth()->user()->can('journal');
             $compose = [
                 'letter' => [
-                    'blockedSelfId' => auth()->user()->journal_enabled ? null : auth()->id(),
-                    'authorId' => auth()->user()->journal_enabled ? auth()->id() : null,
+                    'blockedSelfId' => $journalEnabled ? null : auth()->id(),
+                    'authorId' => $journalEnabled ? auth()->id() : null,
                     'id' => $letter->id,
                     'body' => old('body', $letter->body ?? ''),
                     'recipientId' => old('recipient_id', $letter->recipient_id ?? $backTo?->id ?? ''),

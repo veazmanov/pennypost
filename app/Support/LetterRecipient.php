@@ -22,7 +22,7 @@ class LetterRecipient
 
     public function blockedSelf(): bool
     {
-        return ! $this->sender->journal_enabled && (int) $this->id === $this->sender->id;
+        return ! $this->sender->can('journal') && (int) $this->id === $this->sender->id;
     }
 
     /**

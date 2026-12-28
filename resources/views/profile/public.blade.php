@@ -37,7 +37,7 @@
                     {{ __('Member since :date.', ['date' => $profile->created_at->format('F Y')]) }}
                 </p>
 
-                @if (auth()->guest() || ! $profile->is(auth()->user()) || auth()->user()->journal_enabled)
+                @if (auth()->guest() || ! $profile->is(auth()->user()) || auth()->user()->can('journal'))
                     <a href="{{ route('messages.create', ['to_id' => $profile->id, 'to_name' => $profile->name]) }}"
                         class="pp-btn pp-btn-solid">
                         {{ __('Write to :name', ['name' => $profile->name]) }}

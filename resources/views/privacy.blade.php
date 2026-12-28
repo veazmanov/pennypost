@@ -158,7 +158,7 @@
                         <h3 class="pp-stamp-title">{{ __('Questions or requests') }}</h3>
                         <p class="pp-stamp-body">
                             {{ __('For anything not covered here, or to make a request about your data, email') }}
-                            <a href="mailto:pennypost@vjbe.net" class="pp-link">pennypost@vjbe.net</a>.
+                            <a href="mailto:{{ config('pennypost.contact_email') }}" class="pp-link">{{ config('pennypost.contact_email') }}</a>.
                         </p>
                     </div>
                 </div>

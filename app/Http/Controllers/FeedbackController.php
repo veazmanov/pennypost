@@ -7,13 +7,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class FeedbackController extends Controller
 {
-    protected string $inboxEmail = 'pennypost@vjbe.net';
-
     public function create(): View
     {
         return view('feedback');
@@ -40,7 +38,7 @@ class FeedbackController extends Controller
             'message' => ['required', 'string', 'max:5000'],
         ]);
 
-        Notification::route('mail', $this->inboxEmail)->notify(
+        Notification::route('mail', config('pennypost.feedback_email'))->notify(
             new FeedbackReceivedNotification(
                 name: $validated['name'] ?? null,
                 email: $validated['email'] ?? null,

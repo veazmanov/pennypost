@@ -21,7 +21,7 @@ class CorrespondenceController extends Controller
                 $query->where(fn ($letters) => $letters->visibleTo($userId))
                     ->orWhere(fn ($drafts) => $drafts->drafts()->where('sender_id', $userId)
                         ->whereNotNull('recipient_id')
-                        ->when($request->user()->journal_enabled, fn ($q) => $q->where('recipient_id', '!=', $userId)));
+                        ->when($request->user()->can('journal'), fn ($q) => $q->where('recipient_id', '!=', $userId)));
             })
             ->selectRaw('CASE WHEN sender_id = ? THEN recipient_id ELSE sender_id END AS person_id', [$userId])
             ->selectRaw('SUM(CASE WHEN is_draft THEN 0 ELSE 1 END) AS letterCount')
@@ -51,7 +51,7 @@ class CorrespondenceController extends Controller
     /** Keep private drafts separate from post, date navigation and read receipts. */
     public function show(Request $request, User $person): View|RedirectResponse
     {
-        if ($request->user()->journal_enabled && $person->is($request->user())) {
+        if ($request->user()->can('journal') && $person->is($request->user())) {
             return to_route('journal.index');
         }
 
@@ -63,7 +63,7 @@ class CorrespondenceController extends Controller
             ->between($userId, $person)
             ->orderByDesc('sent_at')
             ->orderByDesc('id')
-            ->simplePaginate(25);
+            ->simplePaginate(config('pennypost.letters_per_page'));
 
         // Only the current page is read. The letters already loaded
         // keep their old read_at, so this page can still show which ones were new.

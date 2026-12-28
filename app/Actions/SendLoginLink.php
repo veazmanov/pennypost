@@ -12,7 +12,7 @@ class SendLoginLink
     {
         $url = URL::temporarySignedRoute(
             'login.verify',
-            now()->addMinutes(15),
+            now()->addMinutes(config('pennypost.login_link_minutes')),
             ['user' => $user->id]
         );
 

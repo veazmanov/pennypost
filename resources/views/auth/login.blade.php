@@ -4,7 +4,7 @@
             <div class="pp-stamp-badge text-sm mb-4">
                 {{ __("Check your inbox — we've sent a link to log in.") }}
             </div>
-            <p class="text-sm mb-4 break-words">Sent to <strong>{{ session('loginEmail') }}</strong>. The link expires in 15 minutes.</p>
+            <p class="text-sm mb-4 break-words">Sent to <strong>{{ session('loginEmail') }}</strong>. The link expires in {{ trans_choice(':count minute|:count minutes', config('pennypost.login_link_minutes')) }}.</p>
             <p class="text-sm mb-4">If it hasn’t arrived, check your spam folder.</p>
             <form method="POST" action="{{ route('login.link') }}" class="mb-3" x-data="{ busy: false }" @submit="busy = true">
                 @csrf

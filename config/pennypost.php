@@ -1,20 +1,18 @@
 <?php
 
+$contact = env('PENNYPOST_CONTACT_EMAIL', 'pennypost@vjbe.net');
+
 return [
+    'contact_email' => $contact,
+    'feedback_email' => env('PENNYPOST_FEEDBACK_EMAIL', $contact),
+    'repository_url' => rtrim(env('PENNYPOST_REPOSITORY_URL', 'https://github.com/veazmanov/pennypost'), '/'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Letter Length
-    |--------------------------------------------------------------------------
-    |
-    | The maximum number of characters a letter body may contain. Enforced
-    | both server-side (MessageController::save()) and as the textarea's
-    | maxlength attribute in messages/create.blade.php.
-    |
-    */
-
-    'max_letter_length' => env('PENNYPOST_MAX_LETTER_LENGTH', 20000),
-
+    'login_link_minutes' => max(1, (int) env('PENNYPOST_LOGIN_LINK_MINUTES', 15)),
+    'max_letter_length' => max(1, (int) env('PENNYPOST_MAX_LETTER_LENGTH', 20000)),
+    'max_enclosures' => max(1, (int) env('PENNYPOST_MAX_ENCLOSURES', 5)),
+    'max_enclosure_length' => max(1, (int) env('PENNYPOST_MAX_ENCLOSURE_LENGTH', 2048)),
+    'letters_per_page' => max(1, (int) env('PENNYPOST_LETTERS_PER_PAGE', 25)),
+    'drafts_per_page' => max(1, (int) env('PENNYPOST_DRAFTS_PER_PAGE', 15)),
 
     /*
     |--------------------------------------------------------------------------

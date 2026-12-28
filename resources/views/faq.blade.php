@@ -19,7 +19,7 @@
         </section>
         <section>
             <h2 class="pp-stamp-title">Is Penny Post open source?</h2>
-            <p class="pp-stamp-body text-base">Yes. The source code is on <a class="pp-link" href="https://github.com/victorelgersma/pennypost">GitHub</a>.</p>
+            <p class="pp-stamp-body text-base">Yes. The source code is on <a class="pp-link" href="{{ config('pennypost.repository_url') }}">GitHub</a>.</p>
         </section>
         <section>
             <h2 class="pp-stamp-title">Who created Penny Post?</h2>
@@ -27,7 +27,7 @@
         </section>
         <section>
             <h2 class="pp-stamp-title">How can I get in touch?</h2>
-            <p class="pp-stamp-body text-base">Email <a class="pp-link" href="mailto:pennypost@vjbe.net">pennypost@vjbe.net</a> or <a class="pp-link" href="https://github.com/victorelgersma/pennypost/issues">report a bug on GitHub</a>.</p>
+            <p class="pp-stamp-body text-base">Email <a class="pp-link" href="mailto:{{ config('pennypost.contact_email') }}">{{ config('pennypost.contact_email') }}</a> or <a class="pp-link" href="{{ config('pennypost.repository_url') }}/issues">report a bug on GitHub</a>.</p>
         </section>
     </div>
 </x-info-page>

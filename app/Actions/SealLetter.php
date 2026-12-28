@@ -10,7 +10,7 @@ class SealLetter
 {
     public function __invoke(User $sender, Message $message, array $validated): void
     {
-        if ($sender->journal_enabled && (int) $validated['recipient_id'] === $sender->id) {
+        if ($sender->can('journal') && (int) $validated['recipient_id'] === $sender->id) {
             $message->body = $validated['body'];
             $message->enclosures = $validated['enclosures'] ?? null;
             DB::transaction(fn () => $message->appendToJournal($sender, today()->toDateString()));

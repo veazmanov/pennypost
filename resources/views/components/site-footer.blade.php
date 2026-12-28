@@ -9,8 +9,8 @@
             <a href="{{ route('faq') }}">{{ __('FAQ') }}</a>
             <a href="{{ route('feedback.create') }}">{{ __('Feedback') }}</a>
             <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a>
-            <a href="mailto:pennypost@vjbe.net">{{ __('Contact') }}</a>
-            <a href="https://github.com/victorelgersma/pennypost" target="_blank" rel="noopener"
+            <a href="mailto:{{ config('pennypost.contact_email') }}">{{ __('Contact') }}</a>
+            <a href="{{ config('pennypost.repository_url') }}" target="_blank" rel="noopener"
                 aria-label="{{ __('View source on GitHub') }}" style="display: inline-flex; align-items: center;">
                 <x-icons.github size="16" />
             </a>
