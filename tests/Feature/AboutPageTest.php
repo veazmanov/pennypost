@@ -38,3 +38,12 @@ test('the welcome page serves responsive local artwork and no external fonts', f
         ->assertSee(asset('images/writing-1920.webp'))
         ->assertDontSee('drive.vjbe.net')->assertDontSee('fonts.bunny.net');
 });
+
+test('About shows the current build sizes and limits in a closed native disclosure', function () {
+    $stats = json_decode(file_get_contents(public_path('build/about-stats.json')), true, flags: JSON_THROW_ON_ERROR);
+    $this->get('/about')->assertOk()
+        ->assertSeeInOrder(['<details', 'Stats for nerds', '0 KB', number_format($stats['cssGzip'] / 1000, 2).' KB',
+            number_format($stats['fonts'] / 1000, 1).' KB', $stats['cssBudget'] / 1000 .' KB',
+            $stats['jsBudget'] / 1000 .' KB', '</details>'], false)
+        ->assertDontSee('<details open', false);
+});

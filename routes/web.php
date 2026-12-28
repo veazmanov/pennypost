@@ -6,6 +6,7 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Message;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\MessageController;
@@ -21,7 +22,10 @@ Route::get('/', function () {
 });
 
 Route::get('/about', function () {
+    $statsPath = public_path('build/about-stats.json');
+
     return view('about', [
+        'buildStats' => File::exists($statsPath) ? File::json($statsPath) : null,
         'deliveredCount' => Message::whereNull('journal_date')->delivered()->sent()->count(),
         'inTransitCount' => Message::sent()->undelivered()->count(),
         // Members who finished onboarding — the same definition the directory uses.

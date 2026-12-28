@@ -8,4 +8,8 @@
         <span>{{ trans_choice(':count in the post|:count in the post', $inTransitCount, ['count' => number_format($inTransitCount)]) }}</span>
         <span>{{ trans_choice(':count member|:count members', $memberCount, ['count' => number_format($memberCount)]) }}</span>
     </p>
+
+    @if ($buildStats)
+        <x-site-stats :stats="$buildStats" />
+    @endif
 </x-info-page>
