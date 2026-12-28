@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
-
+use App\Actions\SaveDraft;
+use App\Actions\SealLetter;
 use App\Models\Message;
 use App\Models\User;
 use App\Support\LetterExport;
+use App\Support\LetterRecipient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -17,82 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MessageController extends Controller
 {
-    /** Include addressed drafts only for their author, without counting them as sent. */
-    public function index(Request $request): View
-    {
-        $userId = $request->user()->id;
-
-        $messages = Message::query()
-            ->whereNull('journal_date')
-            ->where(function ($query) use ($request, $userId) {
-                $query->where(fn ($letters) => $letters->visibleTo($userId))
-                    ->orWhere(fn ($drafts) => $drafts->drafts()->where('sender_id', $userId)
-                        ->whereNotNull('recipient_id')
-                        ->when($request->user()->journal_enabled, fn ($q) => $q->where('recipient_id', '!=', $userId)));
-            })
-            ->with(['sender', 'recipient'])
-            ->orderByRaw('COALESCE(sent_at, updated_at) DESC')
-            ->get(['id', 'sender_id', 'recipient_id', 'is_draft', 'sent_at', 'delivered_at', 'read_at']);
-
-        // Because $messages is already sorted newest-first, the first
-        // message groupBy() encounters for each "other person" key is
-        // necessarily that thread's most recent letter — so the groups
-        // come out in the right order for free.
-        $correspondences = $messages
-            ->groupBy(fn (Message $m) => $m->sender_id === $userId ? $m->recipient_id : $m->sender_id)
-            ->map(function ($thread) use ($userId) {
-                $latest = $thread->first();
-
-                return (object) [
-                    'person' => $latest->sender_id === $userId ? $latest->recipient : $latest->sender,
-                    'letterCount' => $thread->where('is_draft', false)->count(),
-                    'draftCount' => $thread->where('is_draft', true)->count(),
-                    'hasUnread' => $thread->contains(fn (Message $m) => $m->isUnreadBy($userId)),
-                ];
-            })
-            ->values();
-
-        $drafts = $request->user()
-            ->sentMessages()
-            ->drafts()
-            ->count();
-
-        return view('correspondence.index', [
-            'correspondences' => $correspondences,
-            'draftCount' => $drafts,
-        ]);
-    }
-
-    /** Keep private drafts separate from post, date navigation and read receipts. */
-    public function show(Request $request, User $person): View|RedirectResponse
-    {
-        if ($request->user()->journal_enabled && $person->is($request->user())) {
-            return to_route('journal.index');
-        }
-
-        $userId = $request->user()->id;
-
-        $letters = Message::query()
-            ->visibleTo($userId)
-            ->whereNull('journal_date')
-            ->between($userId, $person)
-            ->orderByDesc('sent_at')
-            ->get();
-
-        // Opening the thread reads everything in it. The letters already loaded
-        // keep their old read_at, so this page can still show which ones were new.
-        $unreadIds = $letters->filter(fn (Message $m) => $m->isUnreadBy($userId))->modelKeys();
-        if ($unreadIds !== []) {
-            Message::whereKey($unreadIds)->update(['read_at' => now()]);
-        }
-
-        return view('correspondence.show', [
-            'person' => $person,
-            'letters' => $letters,
-            'drafts' => $request->user()->sentMessages()->drafts()
-                ->where('recipient_id', $person->id)->latest('updated_at')->get(),
-        ]);
-    }
+    public function __construct(
+        private SaveDraft $saveDraft,
+        private SealLetter $sealLetter,
+    ) {}
 
     public function drafts(Request $request): View
     {
@@ -115,12 +44,17 @@ class MessageController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Message $message): View
+    private function requireOwnDraft(Request $request, Message $message): void
     {
         abort_unless(
             $message->sender_id === $request->user()->id && $message->is_draft,
             404
         );
+    }
+
+    public function edit(Request $request, Message $message): View
+    {
+        $this->requireOwnDraft($request, $message);
 
         return view('messages.create', [
             'letter' => $message,
@@ -136,10 +70,7 @@ class MessageController extends Controller
 
     public function update(Request $request, Message $message): RedirectResponse
     {
-        abort_unless(
-            $message->sender_id === $request->user()->id && $message->is_draft,
-            404
-        );
+        $this->requireOwnDraft($request, $message);
 
         return $this->save($request, $message);
     }
@@ -151,20 +82,14 @@ class MessageController extends Controller
 
     public function autosaveUpdate(Request $request, Message $message): JsonResponse
     {
-        abort_unless(
-            $message->sender_id === $request->user()->id && $message->is_draft,
-            404
-        );
+        $this->requireOwnDraft($request, $message);
 
         return $this->autosave($request, $message);
     }
 
     public function destroy(Request $request, Message $message): RedirectResponse
     {
-        abort_unless(
-            $message->sender_id === $request->user()->id && $message->is_draft,
-            404
-        );
+        $this->requireOwnDraft($request, $message);
 
         $message->delete();
 
@@ -191,8 +116,6 @@ class MessageController extends Controller
 
         return (new LetterExport($message))->download($format);
     }
-
-
 
     /**
      * Saving and sending share one rule: whatever the user typed must end
@@ -223,14 +146,13 @@ class MessageController extends Controller
         // Someone who typed a name but never clicked a suggestion still
         // meant that person — as long as the name is unambiguous.
         $typedName = trim((string) $request->input('recipient_name', ''));
-        if (! $request->filled('recipient_id') && $typedName !== '') {
-            $request->merge(['recipient_id' => $this->resolveRecipientByName($typedName)?->id]);
-        }
-
-        $selfBlocked = ! $request->user()->journal_enabled
-            && $request->integer('recipient_id') === $userId;
+        $recipient = LetterRecipient::resolve($request->user(), $request->input('recipient_id'), $typedName);
+        $request->merge(['recipient_id' => $recipient->id]);
+        $selfBlocked = $recipient->blockedSelf();
         $selfWarning = __('Enable your private journal in Preferences to write to yourself.');
-        $recipientId = $selfBlocked ? null : $this->validRecipientId($request->input('recipient_id'));
+        $missingRecipient = $typedName !== ''
+            ? __("We couldn't find ':name' — pick them from the suggestions.", ['name' => $typedName])
+            : __($notPennyPostMember);
 
         $enclosureRules = [
             'enclosures' => ['nullable', 'array', 'max:5'],
@@ -249,7 +171,8 @@ class MessageController extends Controller
                 ...$enclosureMessages,
             ]);
 
-            $this->storeDraft($message, $userId, $recipientId, $validated['body'] ?? '', $validated['enclosures'] ?? []);
+            $recipientId = $recipient->idForDraft();
+            ($this->saveDraft)($message, $userId, $recipientId, $validated['body'] ?? '', $validated['enclosures'] ?? []);
 
             $redirect = redirect()
                 ->route('messages.edit', $message)
@@ -259,9 +182,7 @@ class MessageController extends Controller
             $askedFor = $request->filled('recipient_id') || $typedName !== '';
             if ($recipientId === null && $askedFor) {
                 $redirect->withInput(['recipient_name' => $typedName])
-                    ->with('recipientWarning', $selfBlocked ? $selfWarning : ($typedName !== ''
-                        ? __("We couldn't find ':name' — pick them from the suggestions.", ['name' => $typedName])
-                        : __($notPennyPostMember)));
+                    ->with('recipientWarning', $selfBlocked ? $selfWarning : $missingRecipient);
             }
 
             return $redirect;
@@ -276,9 +197,7 @@ class MessageController extends Controller
             'body' => ['required', 'string', 'max:'.config('pennypost.max_letter_length')],
             ...$enclosureRules,
         ], [
-            'recipient_id.required' => $typedName !== ''
-                ? __("We couldn't find ':name' — pick them from the suggestions.", ['name' => $typedName])
-                : $notPennyPostMember,
+            'recipient_id.required' => $missingRecipient,
             'recipient_id.exists' => $notPennyPostMember,
             'body.max' => __('You have run out of ink.'),
             ...$enclosureMessages,
@@ -290,13 +209,14 @@ class MessageController extends Controller
 
         if ($validator->fails()) {
             // Not sent — but the text must survive even if they close the tab now.
+            $recipientId = $recipient->idForDraft();
             $body = $request->input('body');
-            $this->storeDraft(
+            ($this->saveDraft)(
                 $message,
                 $userId,
                 $recipientId,
                 is_string($body) ? $body : '',
-                $this->validEnclosures($request->input('enclosures', [])),
+                $this->saveDraft->validEnclosures($request->input('enclosures', [])),
             );
 
             return redirect()
@@ -309,25 +229,12 @@ class MessageController extends Controller
 
         $validated = $validator->validated();
 
-        if ($request->user()->journal_enabled && (int) $validated['recipient_id'] === $userId) {
-            $message->body = $validated['body'];
-            $message->enclosures = $validated['enclosures'] ?? null;
-            DB::transaction(fn () => $message->appendToJournal($request->user(), today()->toDateString()));
+        ($this->sealLetter)($request->user(), $message, $validated);
 
+        if ((int) $validated['recipient_id'] === $userId) {
             return to_route('journal.index')
                 ->with('clearLocalDraft', $this->localDraftKeys($message, $wasNew));
         }
-
-        $sealedAt = now();
-        $message->sender_id = $userId;
-        $message->fill([
-            'recipient_id' => $validated['recipient_id'],
-            'body' => $validated['body'],
-            'enclosures' => ! empty($validated['enclosures']) ? $validated['enclosures'] : null,
-            'is_draft' => false,
-            'scheduled_for' => Message::nextBatchFor($sealedAt),
-            'sent_at' => $sealedAt,
-        ])->save();
 
         return redirect()
             ->route('correspondence.show', $message->recipient)
@@ -360,19 +267,18 @@ class MessageController extends Controller
         }
 
         $userId = $request->user()->id;
-        $recipientId = $request->input('recipient_id');
-        $typedName = trim((string) ($validated['recipient_name'] ?? ''));
-        if (blank($recipientId) && $typedName !== '') {
-            $recipientId = $this->resolveRecipientByName($typedName)?->id;
-        }
+        $recipient = LetterRecipient::resolve(
+            $request->user(),
+            $request->input('recipient_id'),
+            trim($validated['recipient_name'] ?? ''),
+        );
 
-        $this->storeDraft(
+        ($this->saveDraft)(
             $message,
             $userId,
-            ! $request->user()->journal_enabled && (int) $recipientId === $userId
-                ? null : $this->validRecipientId($recipientId),
+            $recipient->idForDraft(),
             $body,
-            $this->validEnclosures($validated['enclosures'] ?? []),
+            $this->saveDraft->validEnclosures($validated['enclosures'] ?? []),
         );
 
         return response()->json([
@@ -383,55 +289,6 @@ class MessageController extends Controller
             'edit_url' => route('messages.edit', $message),
             'saved_at' => $message->updated_at->toIso8601String(),
         ]);
-    }
-
-    protected function storeDraft(Message $message, int $userId, ?int $recipientId, string $body, array $enclosures): void
-    {
-        $message->sender_id = $userId;
-        $message->fill([
-            'recipient_id' => $recipientId,
-            'body' => $body,
-            'enclosures' => ! empty($enclosures) ? $enclosures : null,
-            'is_draft' => true,
-            'scheduled_for' => null,
-            'sent_at' => null,
-        ])->save();
-    }
-
-    /**
-     * An active, onboarded member (yourself included) whose name matches
-     * exactly (ignoring case and surrounding spaces). Names aren't unique,
-     * so if more than one person matches we don't guess.
-     */
-    protected function resolveRecipientByName(string $name): ?User
-    {
-        $matches = User::query()
-            ->whereNotNull('name')
-            ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($name))])
-            ->limit(2)
-            ->get(['id']);
-
-        return $matches->count() === 1 ? $matches->first() : null;
-    }
-
-    protected function validRecipientId(mixed $id): ?int
-    {
-        if (! is_numeric($id)) {
-            return null;
-        }
-
-        // SoftDeletes keeps deleted members out of this query.
-        return User::whereKey((int) $id)->exists() ? (int) $id : null;
-    }
-
-    protected function validEnclosures(mixed $urls): array
-    {
-        return collect(is_array($urls) ? $urls : [])
-            ->map(fn ($url) => is_string($url) ? trim($url) : null)
-            ->filter(fn ($url) => $url && Validator::make(['url' => $url], ['url' => ['url', 'max:2048']])->passes())
-            ->take(5)
-            ->values()
-            ->all();
     }
 
     /**

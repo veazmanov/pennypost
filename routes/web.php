@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\UserSearchController;
 use App\Http\Controllers\UserDirectoryController;
@@ -53,8 +54,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{entry}', 'destroy')->name('destroy');
     });
 
-    Route::get('/correspondence', [MessageController::class, 'index'])->name('correspondence.index');
-    Route::get('/correspondence/{person}', [MessageController::class, 'show'])->name('correspondence.show');
+    Route::get('/correspondence', [CorrespondenceController::class, 'index'])->name('correspondence.index');
+    Route::get('/correspondence/{person}', [CorrespondenceController::class, 'show'])->name('correspondence.show');
 
 
     Route::get('/messages/drafts', [MessageController::class, 'drafts'])->name('messages.drafts');
