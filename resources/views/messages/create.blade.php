@@ -21,14 +21,7 @@
                     :disabled="submitting">
                     {{ __('Full screen') }}
                 </button>
-                <button type="button" class="pp-btn pp-btn-ghost" :disabled="submitting"
-                    @click="document.getElementById('intent-field').value = 'draft'; document.getElementById('letter-form').requestSubmit();">
-                    {{ __('Save draft') }}
-                </button>
-                <button type="button" @click="$dispatch('request-send')" class="pp-btn pp-btn-solid"
-                    style="padding: 11px 28px; font-size: 15px;" :disabled="submitting">
-                    <span x-text="toSelf ? 'Save to journal' : 'Seal &amp; send'">Seal &amp; send</span>
-                </button>
+                <x-compose.actions header />
             </div>
         </div>
     </x-slot>
@@ -67,6 +60,7 @@
         @endphp
         <div class="pp-content-wrap" x-data="compose(@js($compose))"
             x-on:toggle-fullscreen.window="fullscreen = !fullscreen"
+            x-on:save-draft.window="submitLetter('draft')"
             x-on:request-send.window="requestSend()"
             x-on:keydown.escape.window="if (fullscreen && !$refs.confirmSend.open) fullscreen = false">
 
@@ -108,7 +102,7 @@
                     action="{{ $letter->exists ? route('messages.update', $letter) : route('messages.store') }}"
                     :action="formAction" @submit="onSubmit($event)">
                     @csrf
-                    <input type="hidden" name="intent" id="intent-field" value="draft">
+                    <input type="hidden" name="intent" x-ref="intent" value="draft">
                     {{-- Bound rather than @method, because an autosave can turn a new letter into a draft. --}}
                     <input type="hidden" name="_method" value="PUT" :disabled="!draftId" @disabled(! $letter->exists)>
 
@@ -118,52 +112,7 @@
                         </p>
                     </div>
 
-                    <div class="relative mt-6 mx-auto w-fit max-w-full">
-                        <div class="inline-flex items-baseline max-w-full">
-                            <label for="recipient_name" class="pp-serif shrink-0 italic"
-                                style="color: var(--ink); font-size: 1.25rem; line-height: 1.75; margin-right: 0.75rem;">{{ __('To') }}</label>
-                            {{-- The hidden copy of the name sizes the grid cell, so the input grows with what's typed. --}}
-                            <span class="inline-grid min-w-0">
-                                <span aria-hidden="true"
-                                    class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] invisible whitespace-pre min-w-56 pr-[1ch]"
-                                    x-text="query || ' '"></span>
-                                {{-- Enter here must never submit: the form's default intent is a draft, so it would quietly save an unaddressed one. --}}
-                                <input id="recipient_name" placeholder=" " name="recipient_name" type="text" autocomplete="off"
-                                    class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] min-w-0"
-                                    x-ref="recipient" :value="query" @input="query = $event.target.value; search()"
-                                    role="combobox" aria-autocomplete="list" aria-controls="recipient-options"
-                                    :aria-expanded="open" :aria-activedescendant="active >= 0 ? 'recipient-' + active : null"
-                                    @keydown.down.prevent="moveOption(1)" @keydown.up.prevent="moveOption(-1)"
-                                    @keydown.escape.stop="dismissSearch()" @blur="dismissSearch()"
-                                    @keydown.enter.prevent="if (open && active >= 0) select(results[active])">
-                            </span>
-                        </div>
-                        <input type="hidden" name="recipient_id" x-model="recipientId">
-
-                        <ul id="recipient-options" role="listbox" x-show="open" x-cloak
-                            class="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto bg-[var(--paper-card)] border border-[var(--line)] shadow-lg">
-                            <template x-for="(user, index) in results" :key="user.id">
-                                <li role="option" :id="'recipient-' + index" :aria-selected="active === index"
-                                    @mousedown.prevent @click="select(user)" :class="active === index && 'underline font-bold'"
-                                    class="px-4 py-3 break-words hover:underline cursor-pointer">
-                                    <span x-text="user.name"></span>
-                                    <span class="text-sm" x-text="user.username ? '@' + user.username : '#' + user.id"></span>
-                                </li>
-                            </template>
-                        </ul>
-                        <p class="text-sm" role="status" x-text="searchStatus"></p>
-                        <p class="text-sm text-center break-all" x-show="recipientId && !open" x-cloak
-                            x-text="username ? '@' + username : '#' + recipientId"></p>
-
-                        <p x-show="recipientProblem" x-cloak x-text="recipientProblem" role="alert"
-                            class="mt-2 text-sm text-[var(--error-red)]"></p>
-                        @error('recipient_id')
-                            <p class="mt-2 text-sm text-[var(--error-red)]">{{ $message }}</p>
-                        @enderror
-                        @if (session('recipientWarning'))
-                            <p class="mt-2 text-sm text-[var(--error-red)]">{{ session('recipientWarning') }}</p>
-                        @endif
-                    </div>
+                    <x-compose.recipient />
 
                     <div class="mt-8">
                         <label for="body" class="sr-only">{{ __('Your letter') }}</label>
@@ -201,102 +150,19 @@
                     :style="{ color: saveState === 'failed' ? 'var(--error-red)' : 'var(--ink-soft)' }"></p>
             </div>
 
-
-            <div class="mt-6">
-                <template x-if="enclosureUrls.length === 0">
-                    <button type="button" @click="enclosureUrls.push('')"
-                        class="pp-mono text-xs" style="color: var(--ink-soft); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;">
-                        {{ __('+ Enclose a link') }}
-                    </button>
-                </template>
-
-                <div x-show="enclosureUrls.length > 0" x-cloak class="pp-card p-4 sm:p-6">
-                    <x-input-label :value="__('Enclosed')" />
-
-                    <div class="mt-1 space-y-2">
-                        <template x-for="(url, index) in enclosureUrls" :key="index">
-                            <div class="flex items-center gap-2">
-                                <span x-show="enclosureUrls.length > 1" x-cloak x-text="'#' + (index + 1)"
-                                    class="pp-mono text-xs shrink-0" style="color: var(--ink-soft); width: 1.5rem;"></span>
-                                <input type="url" :name="`enclosures[${index}]`" form="letter-form" placeholder="https://…"
-                                    x-model="enclosureUrls[index]" @keydown.enter.prevent class="pp-enclosure-input flex-1">
-                                <button type="button" @click="enclosureUrls.splice(index, 1)"
-                                    class="pp-mono text-xs shrink-0"
-                                    style="color: var(--ink-soft); background: none; border: none; cursor: pointer;"
-                                    aria-label="{{ __('Remove this link') }}">
-                                    {{ __('×') }}
-                                </button>
-                            </div>
-                        </template>
-                    </div>
-
-                    <button type="button" @click="enclosureUrls.push('')"
-                        class="pp-mono text-xs mt-3" style="color: var(--ink-soft); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;">
-                        {{ __('+ Add another link') }}
-                    </button>
-
-                    @error('enclosures')
-                        <p class="mt-2 text-sm text-[var(--error-red)]">{{ $message }}</p>
-                    @enderror
-                    @error('enclosures.*')
-                        <p class="mt-2 text-sm text-[var(--error-red)]">{{ __('One of those links doesn\'t look right.') }}</p>
-                    @enderror
-                </div>
-            </div>
+            <x-compose.enclosures />
 
             <div x-show="fullscreen" x-cloak class="hidden sm:flex justify-end gap-3 mt-6 pt-6"
                 style="border-top: 1px solid var(--line);">
 
-                <button type="button" class="pp-btn pp-btn-ghost" :disabled="submitting"
-                    @click="document.getElementById('intent-field').value = 'draft'; document.getElementById('letter-form').requestSubmit();">
-                    {{ __('Save draft') }}
-                </button>
-                <button type="button" @click="$dispatch('request-send')" class="pp-btn pp-btn-solid"
-                    :disabled="submitting">
-                    <span x-text="toSelf ? 'Save to journal' : 'Seal &amp; send'">Seal &amp; send</span>
-                </button>
+                <x-compose.actions />
             </div>
 
             {{-- Phones only: stays at the bottom of the screen while the letter scrolls under it. --}}
             <div class="pp-compose-actions sm:hidden">
-                <button type="button" class="pp-btn pp-btn-ghost" :disabled="submitting"
-                    @click="document.getElementById('intent-field').value = 'draft'; document.getElementById('letter-form').requestSubmit();">
-                    {{ __('Save draft') }}
-                </button>
-                <button type="button" @click="$dispatch('request-send')" class="pp-btn pp-btn-solid flex-1"
-                    :disabled="submitting">
-                    <span x-text="toSelf ? 'Save to journal' : 'Seal &amp; send'">Seal &amp; send</span>
-                </button>
+                <x-compose.actions mobile />
             </div>
-            <dialog x-ref="confirmSend" aria-labelledby="seal-title" class="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 backdrop:bg-black/60">
-                <div class="pp-letter-card p-6 sm:p-8">
-                    <h2 id="seal-title" class="pp-serif text-lg font-medium" style="color: var(--ink);">
-                        {{ __('Seal this letter?') }}
-                    </h2>
-                    <p class="my-3 break-words" style="color: var(--ink)">To <strong x-text="query"></strong>
-                        <span x-text="username ? '@' + username : '#' + recipientId"></span>
-                    </p>
-                    <x-delivery-preview :next-batch="$nextBatch" />
-                    <p class="mt-3 text-sm" style="color: var(--ink-soft);">
-                        {{ __('Sending is final. Once a letter is sealed there is no way to unsend, unseal, or edit it — not even before delivery.') }}
-                    </p>
-                    <div class="mt-6 flex flex-wrap justify-end gap-3">
-                        <button type="button" class="pp-btn pp-btn-ghost" :disabled="submitting"
-                            autofocus @click="$refs.confirmSend.close()">
-                            {{ __('Keep editing') }}
-                        </button>
-                        <button type="button" class="pp-btn pp-btn-solid" :disabled="submitting"
-                            @click="document.getElementById('intent-field').value = 'send'; document.getElementById('letter-form').requestSubmit();">
-                            <span x-show="!submitting" x-cloak>{{ __('Yes, seal & send') }}</span>
-                            <span x-show="submitting" x-cloak class="inline-flex items-center gap-2">
-                                <span class="pp-spinner"></span>
-                                {{ __('Sealing…') }}
-                            </span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            </dialog>
+            <x-compose.confirmation :next-batch="$nextBatch" />
 
             @if ($letter->exists && $letter->is_draft)
                 <div class="mt-4 flex justify-end">

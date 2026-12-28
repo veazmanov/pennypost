@@ -1,0 +1,46 @@
+<div class="relative mt-6 mx-auto w-fit max-w-full">
+    <div class="inline-flex items-baseline max-w-full">
+        <label for="recipient_name" class="pp-serif shrink-0 italic"
+            style="color: var(--ink); font-size: 1.25rem; line-height: 1.75; margin-right: 0.75rem;">{{ __('To') }}</label>
+        {{-- The hidden copy of the name sizes the grid cell, so the input grows with what's typed. --}}
+        <span class="inline-grid min-w-0">
+            <span aria-hidden="true"
+                class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] invisible whitespace-pre min-w-56 pr-[1ch]"
+                x-text="query || ' '"></span>
+            {{-- Enter here must never submit: the form's default intent is a draft, so it would quietly save an unaddressed one. --}}
+            <input id="recipient_name" placeholder=" " name="recipient_name" type="text" autocomplete="off"
+                class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] min-w-0"
+                x-ref="recipient" :value="query" @input="query = $event.target.value; search()"
+                role="combobox" aria-autocomplete="list" aria-controls="recipient-options"
+                :aria-expanded="open" :aria-activedescendant="active >= 0 ? 'recipient-' + active : null"
+                @keydown.down.prevent="moveOption(1)" @keydown.up.prevent="moveOption(-1)"
+                @keydown.escape.stop="dismissSearch()" @blur="dismissSearch()"
+                @keydown.enter.prevent="if (open && active >= 0) select(results[active])">
+        </span>
+    </div>
+    <input type="hidden" name="recipient_id" x-model="recipientId">
+
+    <ul id="recipient-options" role="listbox" x-show="open" x-cloak
+        class="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto bg-[var(--paper-card)] border border-[var(--line)] shadow-lg">
+        <template x-for="(user, index) in results" :key="user.id">
+            <li role="option" :id="'recipient-' + index" :aria-selected="active === index"
+                @mousedown.prevent @click="select(user)" :class="active === index && 'underline font-bold'"
+                class="px-4 py-3 break-words hover:underline cursor-pointer">
+                <span x-text="user.name"></span>
+                <span class="text-sm" x-text="user.username ? '@' + user.username : '#' + user.id"></span>
+            </li>
+        </template>
+    </ul>
+    <p class="text-sm" role="status" x-text="searchStatus"></p>
+    <p class="text-sm text-center break-all" x-show="recipientId && !open" x-cloak
+        x-text="username ? '@' + username : '#' + recipientId"></p>
+
+    <p x-show="recipientProblem" x-cloak x-text="recipientProblem" role="alert"
+        class="mt-2 text-sm text-[var(--error-red)]"></p>
+    @error('recipient_id')
+        <p class="mt-2 text-sm text-[var(--error-red)]">{{ $message }}</p>
+    @enderror
+    @if (session('recipientWarning'))
+        <p class="mt-2 text-sm text-[var(--error-red)]">{{ session('recipientWarning') }}</p>
+    @endif
+</div>
