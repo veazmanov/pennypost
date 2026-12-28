@@ -1,5 +1,3 @@
-import axios from 'axios';
-
 export function journalNote(createUrl, url, version, day) {
     let pending;
     return {
@@ -34,23 +32,35 @@ export function journalNote(createUrl, url, version, day) {
             this.saving = true;
             this.failed = false;
             this.status = 'Saving…';
+            let response;
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 15000);
             try {
-                const { data } = await axios({
-                    url: this.url || createUrl, method: this.url ? 'put' : 'post',
-                    data: { day, body, version: this.version },
-                    headers: { Accept: 'application/json' }, timeout: 15000,
+                response = await fetch(this.url || createUrl, {
+                    method: this.url ? 'PUT' : 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({ day, body, version: this.version }),
+                    signal: controller.signal,
                 });
+                if (!response.ok) throw new Error('Journal save failed');
+                const data = await response.json();
                 if (!data.version || !data.url) throw new Error('Invalid save response');
                 this.url = data.url;
                 this.version = data.version;
                 this.saved = body;
                 this.status = 'Saved';
-            } catch (error) {
+            } catch {
                 this.failed = true;
-                this.status = [404, 409].includes(error.response?.status)
+                this.status = [404, 409].includes(response?.status)
                     ? 'This page changed elsewhere. Copy your edits before reloading.'
                     : 'Could not save. Keep this page open and try again.';
             } finally {
+                clearTimeout(timeout);
                 this.saving = false;
             }
             if (!this.failed && this.$refs.body.value !== body) await this.persist();

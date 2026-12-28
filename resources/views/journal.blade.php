@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout script="resources/js/journal-page.js">
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="pp-serif text-xl font-semibold">Journal</h2>

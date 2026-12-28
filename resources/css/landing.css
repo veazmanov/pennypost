@@ -64,12 +64,6 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        opacity: 0;
-        transition: opacity 450ms ease-out;
-    }
-
-    .pp-hero-img--loaded {
-        opacity: 1;
     }
 
     .pp-hero-overlay {

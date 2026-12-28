@@ -8,12 +8,7 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <title>{{ __('Privacy') }} — {{ config('app.name', 'Penny Post') }}</title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link
-        href="https://fonts.bunny.net/css?family=space-mono:400,700"
-        rel="stylesheet" />
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite('resources/css/app.css')
 </head>
 
 <body>
@@ -112,7 +107,7 @@
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Fonts') }}</h3>
                         <p class="pp-stamp-body">
-                            {{ __('Typefaces are loaded from Bunny Fonts, a privacy-focused, EU-based font service that doesn\'t log or track visitors — unlike Google Fonts\' standard embed, which sends visitor IP addresses to Google.') }}
+                            {{ __('Penny Post serves its own fonts. Reading a page makes no requests to external font providers.') }}
                         </p>
                     </div>
                     <div>

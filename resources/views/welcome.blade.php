@@ -8,20 +8,23 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <title>{{ config('app.name', 'Penny Post') }}</title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link
-        href="https://fonts.bunny.net/css?family=space-mono:400,700"
-        rel="stylesheet" />
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite('resources/css/app.css')
 </head>
 
 <body>
     @guest
-        <div class="pp-hero-full" x-data="{ loaded: false }" x-init="if ($refs.heroImg.complete) loaded = true">
-            <img x-ref="heroImg" src="https://drive.vjbe.net/2026-09-01-a_man_writing_at_a_table_2001.109.6.jpg"
-                alt="{{ __('A man writing a letter at a table') }}" decoding="async" fetchpriority="high"
-                x-on:load="loaded = true" :class="{ 'pp-hero-img--loaded': loaded }" class="pp-hero-img">
+        <div class="pp-hero-full">
+            <picture>
+                @foreach (['avif', 'webp'] as $format)
+                    <source type="image/{{ $format }}" sizes="100vw"
+                        srcset="{{ asset("images/writing-640.$format") }} 640w,
+                                {{ asset("images/writing-960.$format") }} 960w,
+                                {{ asset("images/writing-1280.$format") }} 1280w,
+                                {{ asset("images/writing-1920.$format") }} 1920w">
+                @endforeach
+                <img src="{{ asset('images/writing-960.webp') }}" class="pp-hero-img"
+                    alt="{{ __('A man writing a letter at a table') }}" decoding="async" fetchpriority="high">
+            </picture>
             <div class="pp-hero-overlay"></div>
 
             @if (session('status') === 'account-deleted')

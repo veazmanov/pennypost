@@ -38,6 +38,22 @@ composer test
 php artisan serve
 ```
 
+## Performance budget
+
+Run `npm run build` to build and check assets, or `npm run budget` to check the
+existing build. A failed limit exits with a nonzero status. Limits use decimal KB.
+
+- 25 KB of gzipped JavaScript per entry, including its shared static imports.
+- 13 KB of gzipped CSS for the shared stylesheet.
+- 100, 200, 350 and 350 KB for the 640, 960, 1280 and 1920 px painting variants,
+  respectively. The browser selects one AVIF or WebP file.
+
+The check measures build artifacts. Use a cold browser load to check which
+assets are actually requested and how quickly the painting appears.
+The source painting is [A Man Writing at a Table](https://drive.vjbe.net/2026-09-01-a_man_writing_at_a_table_2001.109.6.jpg).
+Space Mono uses the Latin, extended Latin and Vietnamese WOFF2 subsets
+from Bunny Fonts, served locally under the license in `resources/fonts/space-mono`.
+
 ## To deploy
 
 

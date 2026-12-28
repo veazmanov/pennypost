@@ -1,6 +1,10 @@
 {
+  "_start-DJkEjx-H.js": {
+    "file": "assets/start-DJkEjx-H.js",
+    "name": "start"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-BbRX-AHm.css",
+    "file": "assets/app-Dm-MtU3Z.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -20,10 +24,55 @@
     "file": "assets/et-book-roman-line-figures-CaA40oOf.woff",
     "src": "resources/fonts/et-book/et-book-roman-line-figures.woff"
   },
+  "resources/fonts/space-mono/space-mono-latin-400-normal.woff2": {
+    "file": "assets/space-mono-latin-400-normal-Rg4St2Dn.woff2",
+    "src": "resources/fonts/space-mono/space-mono-latin-400-normal.woff2"
+  },
+  "resources/fonts/space-mono/space-mono-latin-700-normal.woff2": {
+    "file": "assets/space-mono-latin-700-normal-mWgeinG7.woff2",
+    "src": "resources/fonts/space-mono/space-mono-latin-700-normal.woff2"
+  },
+  "resources/fonts/space-mono/space-mono-latin-ext-400-normal.woff2": {
+    "file": "assets/space-mono-latin-ext-400-normal-BLE2843P.woff2",
+    "src": "resources/fonts/space-mono/space-mono-latin-ext-400-normal.woff2"
+  },
+  "resources/fonts/space-mono/space-mono-latin-ext-700-normal.woff2": {
+    "file": "assets/space-mono-latin-ext-700-normal-n_s1-L77.woff2",
+    "src": "resources/fonts/space-mono/space-mono-latin-ext-700-normal.woff2"
+  },
+  "resources/fonts/space-mono/space-mono-vietnamese-400-normal.woff2": {
+    "file": "assets/space-mono-vietnamese-400-normal-BFKJRcMY.woff2",
+    "src": "resources/fonts/space-mono/space-mono-vietnamese-400-normal.woff2"
+  },
+  "resources/fonts/space-mono/space-mono-vietnamese-700-normal.woff2": {
+    "file": "assets/space-mono-vietnamese-700-normal-q32kx_qw.woff2",
+    "src": "resources/fonts/space-mono/space-mono-vietnamese-700-normal.woff2"
+  },
   "resources/js/app.js": {
-    "file": "assets/app-6Ry1VsyZ.js",
+    "file": "assets/app-DxIp4SzC.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_start-DJkEjx-H.js"
+    ]
+  },
+  "resources/js/journal-page.js": {
+    "file": "assets/journal-page-BkFMKnT1.js",
+    "name": "journal-page",
+    "src": "resources/js/journal-page.js",
+    "isEntry": true,
+    "imports": [
+      "_start-DJkEjx-H.js"
+    ]
+  },
+  "resources/js/write.js": {
+    "file": "assets/write-Dakaehcy.js",
+    "name": "write",
+    "src": "resources/js/write.js",
+    "isEntry": true,
+    "imports": [
+      "_start-DJkEjx-H.js"
+    ]
   }
 }

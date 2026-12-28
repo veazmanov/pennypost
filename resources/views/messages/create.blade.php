@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout script="resources/js/write.js">
     <x-slot name="header">
         {{-- With no back link there's nothing left in here on phones, so the header hides itself there. --}}
         <div @class(['pp-compose-header', 'pp-compose-header--bare' => ! $backTo])

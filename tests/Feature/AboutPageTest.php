@@ -30,3 +30,11 @@ test('public information pages separate the ethos, delivery examples and questio
         ->assertSeeInOrder(['Monday 11:59', 'Tuesday 12:00', 'Monday 12:00', 'Tuesday 12:00', 'Monday 12:01', 'Wednesday 12:00']);
     $this->get('/faq')->assertOk()->assertSee('Is Penny Post open source?')->assertSee(route('schedule'));
 });
+
+test('the welcome page serves responsive local artwork and no external fonts', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('image/avif')->assertSee('image/webp')
+        ->assertSee(asset('images/writing-640.avif'))
+        ->assertSee(asset('images/writing-1920.webp'))
+        ->assertDontSee('drive.vjbe.net')->assertDontSee('fonts.bunny.net');
+});
