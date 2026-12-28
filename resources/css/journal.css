@@ -1,0 +1,30 @@
+/* Journal pages and the journal reader use dark ink on warm paper. */
+.pp-journal-paper {
+    color: var(--ink);
+    color-scheme: light;
+}
+
+.pp-journal-paper :is(input, textarea:not(.pp-textarea-plain)) {
+    background: transparent;
+    border-color: var(--ink-soft);
+    color: var(--ink);
+}
+
+.pp-journal-paper :is(input, textarea)::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+}
+
+.pp-journal-paper .pp-link {
+    color: var(--ink);
+}
+
+.pp-journal-paper .pp-btn-solid {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+}
+
+.pp-journal-paper .pp-btn-solid:hover {
+    background: var(--ink-soft);
+}

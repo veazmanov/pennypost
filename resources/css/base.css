@@ -1,0 +1,91 @@
+/* ET Book, Tufte's Bembo revival — self-hosted, same cut as plainoldtext.
+   It only has regular and bold, so font-medium renders regular and
+   font-semibold renders bold. */
+@font-face {
+    font-family: "et-book";
+    src: url("../fonts/et-book/et-book-roman-line-figures.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "et-book";
+    src: url("../fonts/et-book/et-book-display-italic-old-style-figures.woff") format("woff");
+    font-weight: normal;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "et-book";
+    src: url("../fonts/et-book/et-book-bold-line-figures.woff") format("woff");
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* Chrome — 5 shades */
+        --paper: #1a1a1a;
+        /* The page background as seen from inside a letter, which redefines --paper. */
+        --page-bg: var(--paper);
+        --paper-card: #242424;
+        --line: #3a3a3a;
+        --control-line: #818181;
+        --ink-soft: #8f8f8f;
+        --ink: #d6d6d6;
+
+        /* Accent is now just ink — in dark mode there's no useful daylight
+       between "text" and "accent" grey, so stop pretending there is. */
+        --accent: var(--ink);
+
+        /* The two deliberate exceptions — unchanged. */
+        --logo-red: #af3029;
+        --error-red: #ff8282;
+
+        /* Letter — 4 shades, theme-independent */
+        --letter-paper: #d8c5a3;
+        --letter-paper-card: var(--letter-paper);
+        --letter-ink: #161411;
+        --letter-ink-soft: #514a3e;
+        --letter-line: #d8d0be;
+
+        /* Accent reuses ink-soft rather than a fifth warm shade — a link
+       inside a letter doesn't need its own hue, just its own weight. */
+        --letter-accent: var(--letter-ink-soft);
+
+        /* A darker edge for the paper, used for the clipping-style border and shadow. */
+        --letter-paper-edge: #b9a77f;
+        --shadow-rgb: 0, 0, 0;
+
+        --serif: et-book, Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+    body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--serif);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .pp-wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 24px;
+    }
+
+    .pp-serif {
+        font-family: var(--serif);
+        font-kerning: normal;
+        text-rendering: optimizeLegibility;
+    }
+}

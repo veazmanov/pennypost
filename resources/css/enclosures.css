@@ -1,0 +1,42 @@
+@layer components {
+    .pp-letter-entry p {
+        overflow-wrap: anywhere;
+    }
+
+    .pp-enclosure {
+        display: flex;
+        width: fit-content;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 16px;
+        border: 1px dashed var(--line);
+        border-radius: 2px;
+    }
+
+    .pp-enclosure-input {
+        all: unset;
+        box-sizing: border-box;
+        display: block;
+        width: 100%;
+        border: 1px dashed var(--line);
+        border-radius: 2px;
+        padding: 10px 16px;
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 15px;
+        cursor: text;
+    }
+
+    .pp-enclosure-input:not(:focus):not(:placeholder-shown) {
+        font-family: "Space Mono", ui-monospace, monospace;
+        letter-spacing: 0.02em;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .pp-enclosure-input:focus {
+        border-color: var(--accent);
+    }
+}

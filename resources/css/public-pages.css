@@ -1,0 +1,266 @@
+@layer components {
+    /* Landing page */
+    .pp-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 28px 0;
+    }
+    .pp-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+    }
+    .pp-brand-name {
+        font-size: 19px;
+        font-weight: 600;
+    }
+    .pp-navlinks {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pp-hero {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+        align-items: center;
+        padding: 56px 0 72px;
+    }
+    .pp-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+    .pp-eyebrow::before {
+        content: "";
+        width: 16px;
+        height: 1px;
+        background: var(--accent);
+    }
+    .pp-h1 {
+        font-size: 52px;
+        line-height: 1.05;
+        margin: 0 0 20px;
+        font-weight: 600;
+    }
+    .pp-h1 em {
+        font-style: italic;
+        color: var(--accent);
+    }
+    .pp-lede {
+        font-size: 17px;
+        line-height: 1.65;
+        color: var(--ink-soft);
+        max-width: 46ch;
+        margin: 0 0 32px;
+    }
+    .pp-cta-row {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .pp-stamp-frame {
+        background: var(--paper-card);
+        border: 1.5px solid var(--ink);
+        position: relative;
+        padding: 26px;
+        aspect-ratio: 1 / 1.15;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .pp-stamp-frame::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 1px dashed var(--line);
+    }
+    .pp-postmark {
+        width: 78%;
+    }
+    .pp-postmark circle.ring {
+        fill: none;
+        stroke: var(--accent);
+    }
+    .pp-postmark path.arc-text {
+        fill: none;
+    }
+    .pp-postmark text {
+        fill: var(--accent);
+        font-family: "Space Mono", monospace;
+    }
+    .pp-postmark .center-line {
+        stroke: var(--accent);
+    }
+
+    .pp-section {
+        padding: 56px 0;
+        border-top: 1px solid var(--line);
+    }
+    .pp-section-head {
+        margin-bottom: 36px;
+        max-width: 52ch;
+    }
+    .pp-kicker {
+        font-size: 12px;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-weight: 700;
+        margin: 0 0 10px;
+    }
+    .pp-h2 {
+        font-size: 30px;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .pp-stamps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+    }
+    .pp-stamp-card {
+        background: var(--paper-card);
+        padding: 26px 22px;
+        position: relative;
+        -webkit-mask-image:
+            radial-gradient(circle 3px at 0 0, transparent 3px, black 3.5px),
+            radial-gradient(circle 3px at 100% 0, transparent 3px, black 3.5px),
+            radial-gradient(circle 3px at 0 100%, transparent 3px, black 3.5px),
+            radial-gradient(
+                circle 3px at 100% 100%,
+                transparent 3px,
+                black 3.5px
+            );
+        border: 1px solid var(--line);
+    }
+    .pp-stamp-num {
+        font-size: 12px;
+        color: var(--accent);
+        margin: 0 0 14px;
+    }
+    .pp-stamp-title {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 0 0 8px;
+    }
+    .pp-stamp-body {
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        margin: 0;
+    }
+
+    .pp-steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        position: relative;
+    }
+    .pp-steps::before {
+        content: "";
+        position: absolute;
+        top: 11px;
+        left: 6%;
+        right: 6%;
+        height: 0;
+        border-top: 1px dashed var(--ink-soft);
+    }
+    .pp-step {
+        position: relative;
+        padding-top: 36px;
+    }
+    .pp-step-dot {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--paper);
+        border: 1.5px solid var(--ink-soft);
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-family: "Space Mono", monospace;
+        color: var(--ink-soft);
+    }
+    .pp-step-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 6px;
+    }
+    .pp-step-body {
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        margin: 0;
+        padding-right: 18px;
+    }
+
+    .pp-rate {
+        background: var(
+            --paper-card
+        ); /* dark card, same family as rest of page */
+        color: var(--ink-soft); /* normal light text */
+        border: 1px solid var(--line);
+        padding: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+    .pp-rate-left {
+        max-width: 38ch;
+    }
+
+    .pp-rate-title {
+        font-size: 26px;
+        font-weight: 600;
+        margin: 0 0 10px;
+    }
+    .pp-rate-body {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--ink-soft);
+        margin: 0;
+    }
+    .pp-rate-denom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid var(--paper); /* would be near-invisible dark-on-dark-ish */
+        padding: 16px 26px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .pp-rate-price {
+        font-size: 34px;
+        font-weight: 700;
+        font-family: "Space Mono", monospace;
+        line-height: 1;
+    }
+    .pp-rate-unit {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-top: 6px;
+    }
+}

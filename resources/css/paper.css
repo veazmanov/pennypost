@@ -1,0 +1,152 @@
+@layer components {
+    /* The actual letters: always paper-white, regardless of site theme.
+       Redefining the shared tokens here means every existing var(--ink),
+       var(--line), var(--accent) etc. inside this subtree automatically
+       flips back to light-mode values — no blade edits needed. */
+
+    .pp-letter-plain {
+        --paper: var(--letter-paper);
+        --paper-card: var(--letter-paper-card);
+        --ink: var(--letter-ink);
+        --ink-soft: var(--letter-ink-soft);
+        --line: var(--letter-line);
+        --accent: var(--letter-accent);
+        --error-red: #841f1a;
+        --control-line: var(--letter-ink-soft);
+        color: var(--ink);
+
+        background: var(--letter-paper);
+        min-height: 70vh; /* new */
+    }
+
+    /* Letter bodies hyphenate like a printed page, so long words don't
+       leave ragged gaps. */
+    .pp-letter-plain .pp-serif {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+    }
+
+    /* Paper cards are clippings: a darker paper edge and a soft drop
+       shadow, lifting a little when they are links. */
+    .pp-paper-card {
+        --paper: var(--letter-paper);
+        --paper-card: var(--letter-paper-card);
+        --ink: var(--letter-ink);
+        --ink-soft: var(--letter-ink-soft);
+        --line: var(--letter-line);
+        --accent: var(--letter-accent);
+        --error-red: #841f1a;
+        --control-line: var(--letter-ink-soft);
+        color: var(--ink);
+
+        background: var(--letter-paper-card);
+        position: relative;
+        border: 1px solid var(--letter-paper-edge);
+        box-shadow:
+            0 1px 0 rgba(var(--shadow-rgb), 0.05),
+            0 10px 24px -18px rgba(var(--shadow-rgb), 0.6);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    a.pp-paper-card:hover,
+    a.pp-paper-card:focus-visible {
+        transform: translateY(-3px);
+        box-shadow:
+            0 1px 0 rgba(var(--shadow-rgb), 0.05),
+            0 18px 30px -18px rgba(var(--shadow-rgb), 0.7);
+    }
+
+    .pp-letter-entry + .pp-letter-entry {
+        border-top: 1px solid var(--page-bg);
+    }
+
+    .pp-letter-card {
+        background: var(--paper-card);
+        position: relative;
+    }
+
+    .pp-letter-card::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 1px dashed var(--line);
+        pointer-events: none;
+    }
+
+    .pp-card {
+        background: var(--paper-card);
+        border: 1px solid var(--line);
+    }
+
+    .pp-stamp-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: 1.5px solid var(--accent);
+        border-radius: 2px;
+        padding: 8px 14px;
+        color: var(--ink);
+    }
+
+    /* Form fields */
+    .pp-field-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--ink-soft);
+        font-weight: 600;
+        display: block;
+    }
+
+    .pp-input-line {
+        width: 100%;
+        background: transparent;
+        border: none;
+        border-bottom: 1.5px solid var(--line);
+        border-radius: 0;
+        padding: 10px 2px;
+        font-size: 18px;
+        color: var(--ink);
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .pp-input-line--flush {
+        border: none;
+    }
+
+    .pp-input-line:focus {
+        outline: none;
+        border-bottom-color: var(--accent);
+        box-shadow: none;
+    }
+
+    .pp-input {
+        width: 100%;
+        background: var(--paper);
+        border: 1px solid var(--control-line);
+        border-radius: 2px;
+        padding: 10px 12px;
+        font-size: 15px;
+        color: var(--ink);
+    }
+
+    .pp-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .pp-checkbox {
+        appearance: auto;
+        accent-color: var(--letter-paper);
+        color-scheme: dark;
+        width: 16px;
+        height: 16px;
+    }
+
+    .pp-error {
+        font-size: 13px;
+        color: var(--error-red);
+    }
+}

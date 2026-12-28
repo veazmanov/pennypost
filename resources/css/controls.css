@@ -1,0 +1,89 @@
+@layer components {
+    /* Nav links set in small caps, like a printed running head. */
+    .pp-nav-caps {
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        font-variant: small-caps;
+        text-transform: lowercase;
+        letter-spacing: 0.1em;
+    }
+
+    .pp-mono {
+        font-family: "Space Mono", ui-monospace, monospace;
+        letter-spacing: 0.04em;
+    }
+
+    .pp-brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 9999px;
+        border: 1.5px solid var(--logo-red);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--logo-red);
+        font-size: 13px;
+    }
+
+    .pp-link {
+        color: var(--ink-soft);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .pp-link:hover {
+        opacity: 0.7;
+    }
+
+    /* Buttons */
+    .pp-btn {
+        font-size: 14px;
+        padding: 9px 18px;
+        border-radius: 2px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+
+    .pp-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .pp-btn-ghost {
+        color: var(--ink);
+        border-color: var(--control-line);
+        background: transparent;
+    }
+
+    .pp-btn-solid {
+        background: var(--letter-paper);
+        color: var(--letter-ink);
+        border-color: var(--letter-paper);
+    }
+
+    .pp-btn-solid:hover {
+        background: var(--letter-line);
+        border-color: var(--letter-line);
+    }
+
+    .pp-btn-ghost:hover {
+        border-color: var(--ink);
+    }
+
+    .pp-btn-danger {
+        background: transparent;
+        color: var(--error-red);
+        border-color: var(--error-red);
+    }
+
+    .pp-btn-danger:hover {
+        background: var(--error-red);
+        color: var(--paper-card);
+    }
+}
