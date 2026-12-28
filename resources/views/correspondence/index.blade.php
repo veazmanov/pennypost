@@ -31,10 +31,10 @@
                 <ul class="pp-paper-card pp-letter-bleed divide-y divide-[var(--page-bg)]">
                     @foreach ($correspondences as $thread)
                         <li>
-                            <a href="{{ route('correspondence.show', $thread->person) }}"
+                            <a href="{{ route('correspondence.show', $thread) }}"
                                 class="pp-thread-link flex items-baseline justify-between gap-4 px-4 py-4 sm:px-8">
                                 <span class="pp-serif font-medium uppercase min-w-0 break-words" style="color: var(--ink);">
-                                    {{ $thread->person->name }}
+                                    {{ $thread->name }}
                                 </span>
                                 <span class="pp-mono text-xs shrink-0" style="color: var(--ink-soft);">
                                     @if ($thread->draftCount)

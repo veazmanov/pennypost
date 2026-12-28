@@ -15,7 +15,7 @@ class CorrespondenceController extends Controller
     {
         $userId = $request->user()->id;
 
-        $messages = Message::query()
+        $threads = Message::query()
             ->whereNull('journal_date')
             ->where(function ($query) use ($request, $userId) {
                 $query->where(fn ($letters) => $letters->visibleTo($userId))
@@ -23,27 +23,19 @@ class CorrespondenceController extends Controller
                         ->whereNotNull('recipient_id')
                         ->when($request->user()->journal_enabled, fn ($q) => $q->where('recipient_id', '!=', $userId)));
             })
-            ->with(['sender', 'recipient'])
-            ->orderByRaw('COALESCE(sent_at, updated_at) DESC')
-            ->get(['id', 'sender_id', 'recipient_id', 'is_draft', 'sent_at', 'delivered_at', 'read_at']);
+            ->selectRaw('CASE WHEN sender_id = ? THEN recipient_id ELSE sender_id END AS person_id', [$userId])
+            ->selectRaw('SUM(CASE WHEN is_draft THEN 0 ELSE 1 END) AS letterCount')
+            ->selectRaw('SUM(CASE WHEN is_draft THEN 1 ELSE 0 END) AS draftCount')
+            ->selectRaw('MAX(CASE WHEN recipient_id = ? AND delivered_at IS NOT NULL AND read_at IS NULL THEN 1 ELSE 0 END) AS hasUnread', [$userId])
+            ->selectRaw('MAX(COALESCE(sent_at, updated_at)) AS latest')
+            ->groupBy('person_id');
 
-        // Because $messages is already sorted newest-first, the first
-        // message groupBy() encounters for each "other person" key is
-        // necessarily that thread's most recent letter — so the groups
-        // come out in the right order for free.
-        $correspondences = $messages
-            ->groupBy(fn (Message $m) => $m->sender_id === $userId ? $m->recipient_id : $m->sender_id)
-            ->map(function ($thread) use ($userId) {
-                $latest = $thread->first();
-
-                return (object) [
-                    'person' => $latest->sender_id === $userId ? $latest->recipient : $latest->sender,
-                    'letterCount' => $thread->where('is_draft', false)->count(),
-                    'draftCount' => $thread->where('is_draft', true)->count(),
-                    'hasUnread' => $thread->contains(fn (Message $m) => $m->isUnreadBy($userId)),
-                ];
-            })
-            ->values();
+        // Load one row per correspondent, including anonymized former members.
+        $correspondences = User::withTrashed()
+            ->joinSub($threads, 'threads', 'threads.person_id', '=', 'users.id')
+            ->orderByDesc('threads.latest')
+            ->orderBy('users.id')
+            ->get(['users.id', 'users.name', 'threads.letterCount', 'threads.draftCount', 'threads.hasUnread']);
 
         $drafts = $request->user()
             ->sentMessages()
@@ -70,11 +62,12 @@ class CorrespondenceController extends Controller
             ->whereNull('journal_date')
             ->between($userId, $person)
             ->orderByDesc('sent_at')
-            ->get();
+            ->orderByDesc('id')
+            ->simplePaginate(25);
 
-        // Opening the thread reads everything in it. The letters already loaded
+        // Only the current page is read. The letters already loaded
         // keep their old read_at, so this page can still show which ones were new.
-        $unreadIds = $letters->filter(fn (Message $m) => $m->isUnreadBy($userId))->modelKeys();
+        $unreadIds = $letters->getCollection()->filter(fn (Message $m) => $m->isUnreadBy($userId))->modelKeys();
         if ($unreadIds !== []) {
             Message::whereKey($unreadIds)->update(['read_at' => now()]);
         }
@@ -82,8 +75,9 @@ class CorrespondenceController extends Controller
         return view('correspondence.show', [
             'person' => $person,
             'letters' => $letters,
-            'drafts' => $request->user()->sentMessages()->drafts()
-                ->where('recipient_id', $person->id)->latest('updated_at')->get(),
+            'drafts' => $letters->onFirstPage()
+                ? $request->user()->sentMessages()->drafts()->where('recipient_id', $person->id)->latest('updated_at')->get()
+                : collect(),
         ]);
     }
 }

@@ -49,3 +49,32 @@ test('letters still in the post are not unread and are not marked read', functio
 
     expect($inThePost->fresh()->read_at)->toBeNull();
 });
+
+test('older pages stay unread until opened and equal timestamps have a stable order', function () {
+    [$reader, $friend] = User::factory()->count(2)->create();
+    $this->freezeTime();
+    $letters = Message::factory()->delivered()->for($friend, 'sender')->for($reader, 'recipient')->count(26)->create();
+    $url = route('correspondence.show', $friend);
+    $this->actingAs($reader)->get($url)->assertOk()->assertSee('Older letters')
+        ->assertSee('id="letter-'.$letters->last()->id.'"', false)
+        ->assertDontSee('id="letter-'.$letters->first()->id.'"', false);
+    expect(Message::whereNull('read_at')->count())->toBe(1);
+    $this->get(route('correspondence.index'))->assertSeeText('(26) Unread');
+    $this->get($url.'?page=2')->assertSee('Newer letters')
+        ->assertSee('id="letter-'.$letters->first()->id.'"', false);
+    expect(Message::whereNull('read_at')->count())->toBe(0);
+});
+
+test('thread summaries exclude incoming drafts and incoming undelivered letters', function () {
+    [$reader, $friend] = User::factory()->count(2)->create();
+    Message::factory()->draft()->for($friend, 'sender')->for($reader, 'recipient')->create();
+    Message::factory()->for($friend, 'sender')->for($reader, 'recipient')->create();
+    Message::factory()->for($reader, 'sender')->for($friend, 'recipient')->create();
+    Message::factory()->draft()->for($reader, 'sender')->for($friend, 'recipient')->create();
+    $this->actingAs($reader)->get(route('correspondence.index'))
+        ->assertViewHas('correspondences', function ($threads) use ($friend) {
+            $thread = $threads->sole();
+
+            return $thread->is($friend) && $thread->letterCount === 1 && $thread->draftCount === 1 && ! $thread->hasUnread;
+        });
+});

@@ -154,6 +154,17 @@
 
                     @endif
 
+                    @if ($letters->hasPages())
+                        <nav aria-label="Letter history" class="flex flex-wrap gap-4 mt-6">
+                            @if ($letters->previousPageUrl())
+                                <a class="pp-link" href="{{ $letters->previousPageUrl() }}">← Newer letters</a>
+                            @endif
+                            @if ($letters->nextPageUrl())
+                                <a class="pp-link ml-auto" href="{{ $letters->nextPageUrl() }}">Older letters →</a>
+                            @endif
+                        </nav>
+                    @endif
+
                     <x-modal name="letter-menu" maxWidth="sm">
                         <nav class="pp-letter-menu">
                             {{-- Letters still in the post can't be downloaded yet. --}}
