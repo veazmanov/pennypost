@@ -10,8 +10,8 @@
     <title>{{ config('app.name', 'Penny Post') }}</title>
 
     <!-- Fonts -->
-    <link rel="preload" href="{{ Vite::asset('resources/fonts/et-book/et-book-roman-line-figures.woff') }}" as="font"
-        type="font/woff" crossorigin>
+    <link rel="preload" href="{{ Vite::asset('resources/fonts/et-book/et-book-roman-line-figures.woff2') }}" as="font"
+        type="font/woff2" crossorigin>
     <!-- Scripts -->
     @vite(['resources/css/app.css', $script])
 

@@ -39,8 +39,8 @@ for (const [width, limit] of Object.entries(limits)) {
 
 // Faces used by the English About page. Recheck the browser requests if its typography changes.
 const aboutFonts = [
-    'et-book/et-book-roman-line-figures.woff',
-    'et-book/et-book-bold-line-figures.woff',
+    'et-book/et-book-roman-line-figures.woff2',
+    'et-book/et-book-bold-line-figures.woff2',
     'space-mono/space-mono-latin-400-normal.woff2',
 ];
 const stats = {

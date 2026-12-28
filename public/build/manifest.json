@@ -4,7 +4,7 @@
     "name": "start"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Bpsi3-x6.css",
+    "file": "assets/app-CQCiWn9I.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -12,17 +12,17 @@
       "app.css"
     ]
   },
-  "resources/fonts/et-book/et-book-bold-line-figures.woff": {
-    "file": "assets/et-book-bold-line-figures-BFJr2_zv.woff",
-    "src": "resources/fonts/et-book/et-book-bold-line-figures.woff"
+  "resources/fonts/et-book/et-book-bold-line-figures.woff2": {
+    "file": "assets/et-book-bold-line-figures-BCKu3wzW.woff2",
+    "src": "resources/fonts/et-book/et-book-bold-line-figures.woff2"
   },
-  "resources/fonts/et-book/et-book-display-italic-old-style-figures.woff": {
-    "file": "assets/et-book-display-italic-old-style-figures-CoeRJAe8.woff",
-    "src": "resources/fonts/et-book/et-book-display-italic-old-style-figures.woff"
+  "resources/fonts/et-book/et-book-display-italic-old-style-figures.woff2": {
+    "file": "assets/et-book-display-italic-old-style-figures-CDIxNugV.woff2",
+    "src": "resources/fonts/et-book/et-book-display-italic-old-style-figures.woff2"
   },
-  "resources/fonts/et-book/et-book-roman-line-figures.woff": {
-    "file": "assets/et-book-roman-line-figures-CaA40oOf.woff",
-    "src": "resources/fonts/et-book/et-book-roman-line-figures.woff"
+  "resources/fonts/et-book/et-book-roman-line-figures.woff2": {
+    "file": "assets/et-book-roman-line-figures-CH4Y5Q-D.woff2",
+    "src": "resources/fonts/et-book/et-book-roman-line-figures.woff2"
   },
   "resources/fonts/space-mono/space-mono-latin-400-normal.woff2": {
     "file": "assets/space-mono-latin-400-normal-Rg4St2Dn.woff2",
