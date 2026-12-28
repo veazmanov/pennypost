@@ -227,7 +227,10 @@ class MessageController extends Controller
             $request->merge(['recipient_id' => $this->resolveRecipientByName($typedName)?->id]);
         }
 
-        $recipientId = $this->validRecipientId($request->input('recipient_id'));
+        $selfBlocked = ! $request->user()->journal_enabled
+            && $request->integer('recipient_id') === $userId;
+        $selfWarning = __('Enable your private journal in Preferences to write to yourself.');
+        $recipientId = $selfBlocked ? null : $this->validRecipientId($request->input('recipient_id'));
 
         $enclosureRules = [
             'enclosures' => ['nullable', 'array', 'max:5'],
@@ -256,9 +259,9 @@ class MessageController extends Controller
             $askedFor = $request->filled('recipient_id') || $typedName !== '';
             if ($recipientId === null && $askedFor) {
                 $redirect->withInput(['recipient_name' => $typedName])
-                    ->with('recipientWarning', $typedName !== ''
+                    ->with('recipientWarning', $selfBlocked ? $selfWarning : ($typedName !== ''
                         ? __("We couldn't find ':name' — pick them from the suggestions.", ['name' => $typedName])
-                        : __($notPennyPostMember));
+                        : __($notPennyPostMember)));
             }
 
             return $redirect;
@@ -280,6 +283,10 @@ class MessageController extends Controller
             'body.max' => __('You have run out of ink.'),
             ...$enclosureMessages,
         ]);
+
+        if ($selfBlocked) {
+            $validator->after(fn ($validator) => $validator->errors()->add('recipient_id', $selfWarning));
+        }
 
         if ($validator->fails()) {
             // Not sent — but the text must survive even if they close the tab now.
@@ -362,7 +369,8 @@ class MessageController extends Controller
         $this->storeDraft(
             $message,
             $userId,
-            $this->validRecipientId($recipientId),
+            ! $request->user()->journal_enabled && (int) $recipientId === $userId
+                ? null : $this->validRecipientId($recipientId),
             $body,
             $this->validEnclosures($validated['enclosures'] ?? []),
         );

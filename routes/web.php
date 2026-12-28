@@ -27,6 +27,8 @@ Route::get('/about', function () {
         'memberCount' => User::whereNotNull('name')->count(),
     ]);
 })->name('about');
+Route::view('/schedule', 'schedule')->name('schedule');
+Route::view('/faq', 'faq')->name('faq');
 Route::view('/privacy', 'privacy')->name('privacy');
 // Pinged by the compose page so a long letter doesn't outlive its CSRF token.
 Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()]))->name('csrf-token');

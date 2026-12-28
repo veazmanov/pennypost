@@ -38,7 +38,7 @@
                         <span class="pp-brand-mark">P</span>
                         <span class="pp-brand-name pp-serif">Penny Post</span>
                     </div>
-                    <p class="pp-hero-tagline">{{ __('The Correspondence App') }}</p>
+                    <p class="pp-hero-tagline">{{ __('Write a letter online. The post comes once a day.') }}</p>
                 </div>
 
                 <div class="pp-hero-buttons-row">

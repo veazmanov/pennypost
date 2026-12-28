@@ -4,11 +4,13 @@
             <h2 class="pp-serif font-semibold text-xl" style="color: var(--ink);">
                 {{ $person->name }}
             </h2>
-            <a href="{{ route('messages.create', ['to_id' => $person->id, 'to_name' => $person->name]) }}"
-                class="pp-btn pp-btn-solid">
-                {{ __('Write') }}
-                <x-icons.pen />
-            </a>
+            @if (! $person->is(auth()->user()))
+                <a href="{{ route('messages.create', ['to_id' => $person->id, 'to_name' => $person->name]) }}"
+                    class="pp-btn pp-btn-solid">
+                    {{ __('Write') }}
+                    <x-icons.pen />
+                </a>
+            @endif
         </div>
     </x-slot>
     {{-- `menu` holds the download links of whichever letter's cog was pressed last. --}}
@@ -115,10 +117,17 @@
                                                         {{ __('#:number', ['number' => $loop->iteration]) }}
                                                     </p>
                                                 @endif
+                                                @php($host = strlen($url) > 100 ? parse_url($url, PHP_URL_HOST) : null)
                                                 <a href="{{ $url }}" target="_blank" rel="noopener" class="pp-mono"
                                                    style="color: var(--ink); text-decoration: underline; text-underline-offset: 3px;">
-                                                    {{ $url }}
+                                                    {{ $host ?: $url }}
                                                 </a>
+                                                @if ($host)
+                                                    <details class="text-sm">
+                                                        <summary class="cursor-pointer py-2">Full address</summary>
+                                                        <span class="pp-mono">{{ $url }}</span>
+                                                    </details>
+                                                @endif
                                             </div>
                                         @endforeach
                                     </div>
@@ -158,9 +167,11 @@
                                     {{ __('Download as TXT') }}
                                 </a>
                             </template>
-                            <a href="{{ route('messages.create', ['to_id' => $person->id, 'to_name' => $person->name]) }}">
-                                {{ __('Write back') }}
-                            </a>
+                            @if (! $person->is(auth()->user()))
+                                <a href="{{ route('messages.create', ['to_id' => $person->id, 'to_name' => $person->name]) }}">
+                                    {{ __('Write back') }}
+                                </a>
+                            @endif
                         </nav>
                     </x-modal>
                 </div>

@@ -93,14 +93,21 @@
     }
 
 
-	.pp-enclosure {
-		display: inline-flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: 10px 16px;
-		border: 1px dashed var(--line);
-		border-radius: 2px;
-	}
+    .pp-letter-entry p {
+        overflow-wrap: anywhere;
+    }
+
+    .pp-enclosure {
+        display: flex;
+        width: fit-content;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 16px;
+        border: 1px dashed var(--line);
+        border-radius: 2px;
+    }
     
 .pp-enclosure-input {
     all: unset;
@@ -853,6 +860,11 @@
         overflow: hidden; /* compose.js grows it to fit, so it never scrolls */
         min-height: 60vh;
         color: var(--ink);
+    }
+
+    .pp-textarea-plain::placeholder {
+        color: var(--ink-soft);
+        opacity: 1;
     }
 
     .pp-textarea-plain:focus {

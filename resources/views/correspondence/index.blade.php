@@ -23,6 +23,7 @@
             @if ($correspondences->isEmpty())
                 <div class="pp-paper-card p-6 text-sm space-y-3" style="color: var(--ink-soft);">
                     <p>{{ __("Your correspondence will appear here.") }}</p>
+                    <a class="pp-link inline-block" href="{{ route('directory.index') }}">Find someone in the directory</a>
                 </div>
             @else
                 {{-- One sheet with a plain list of names. The dividers run edge to edge in the
@@ -45,7 +46,7 @@
                                     @if ($thread->letterCount)
                                         <span @class(['font-bold' => $thread->hasUnread])
                                             title="{{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}">
-                                            <span aria-hidden="true">({{ $thread->letterCount }}){{ $thread->hasUnread ? '*' : '' }}</span>
+                                            <span aria-hidden="true">({{ $thread->letterCount }}){{ $thread->hasUnread ? ' Unread' : '' }}</span>
                                             <span class="sr-only">
                                                 {{ trans_choice(':count letter|:count letters', $thread->letterCount, ['count' => $thread->letterCount]) }}
                                                 {{ $thread->hasUnread ? __('Unread letters') : '' }}

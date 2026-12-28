@@ -55,7 +55,7 @@ class LoginLinkController extends Controller
 protected function sendLink(Request $request, SendLoginLink $sendLoginLink, string $rawEmail): RedirectResponse
 {
     if ($request->filled('website')) {
-        return redirect()->route('login')->with('status', 'login-link-sent');
+        return redirect()->route('login')->with('status', 'login-link-sent')->with('loginEmail', $rawEmail);
     }
 
     $email = Str::lower($rawEmail);
@@ -125,6 +125,6 @@ protected function sendLink(Request $request, SendLoginLink $sendLoginLink, stri
         RateLimiter::hit($emailThrottleKey, 900);
     }
 
-    return redirect()->route('login')->with('status', 'login-link-sent');
+    return redirect()->route('login')->with('status', 'login-link-sent')->with('loginEmail', $rawEmail);
 }
 }

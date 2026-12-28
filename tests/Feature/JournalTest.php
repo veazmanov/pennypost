@@ -37,7 +37,7 @@ test('enabling the journal combines prior self-mail by date and leaves drafts un
     $user = User::factory()->create();
     $this->actingAs($user);
     foreach (['First', 'Second'] as $body) {
-        $this->post('/messages', ['intent' => 'send', 'recipient_id' => $user->id, 'body' => $body]);
+        Message::factory()->create(['sender_id' => $user->id, 'recipient_id' => $user->id, 'body' => $body]);
     }
     $this->post('/messages', ['intent' => 'draft', 'recipient_id' => $user->id, 'body' => 'Third']);
     $this->patch('/profile/journal', ['enabled' => 1])->assertRedirect();
@@ -63,8 +63,8 @@ test('the journal is opt-in and turning it off keeps private notes out of corres
     $this->actingAs($user)->get('/correspondence')->assertDontSeeText('Journal');
     $this->get('/journal')->assertForbidden();
     $this->post('/journal')->assertForbidden();
-    $this->post('/messages', ['intent' => 'send', 'recipient_id' => $user->id, 'body' => 'A letter to myself'])
-        ->assertRedirect(route('correspondence.show', $user));
+    // A letter posted before the journal became required for self-mail.
+    Message::factory()->create(['sender_id' => $user->id, 'recipient_id' => $user->id, 'body' => 'A letter to myself']);
     expect(Message::sole()->delivered_at)->toBeNull();
     $this->patch('/profile/journal', ['enabled' => 1])->assertRedirect();
     $this->get('/journal')->assertSee('A letter to myself');
@@ -101,4 +101,18 @@ test('autosave preserves paragraph breaks and indentation', function () {
     $body .= "Next paragraph\n";
     $this->putJson($response->json('url'), compact('day', 'body') + ['version' => $response->json('version')])->assertOk();
     expect(Message::sole()->body)->toBe($body);
+});
+
+test('without a journal self-mail is excluded and rejected without losing the text', function () {
+    $user = User::factory()->create(['name' => 'Ada', 'journal_enabled' => false]);
+    $this->actingAs($user)->getJson('/users/search?q=Ada')->assertExactJson([]);
+    $this->post('/messages', ['intent' => 'send', 'recipient_name' => 'Ada', 'body' => 'Keep me'])
+        ->assertSessionHasErrors('recipient_id');
+    $draft = Message::sole();
+    expect($draft->is_draft)->toBeTruthy()->and($draft->recipient_id)->toBeNull()->and($draft->body)->toBe('Keep me');
+    $data = ['recipient_id' => $user->id, 'body' => 'Revised'];
+    $this->putJson(route('messages.autosave.update', $draft), $data)->assertOk();
+    expect($draft->refresh()->recipient_id)->toBeNull();
+    $this->put(route('messages.update', $draft), $data + ['intent' => 'send'])->assertSessionHasErrors('recipient_id');
+    expect($draft->refresh()->is_draft)->toBeTruthy()->and($draft->body)->toBe('Revised');
 });

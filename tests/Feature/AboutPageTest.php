@@ -22,3 +22,11 @@ test('the about page shows delivered, in-the-post and member counts', function (
         ->assertSee('2 in the post')
         ->assertSee('2 members');
 });
+
+test('public information pages separate the ethos, delivery examples and questions', function () {
+    $this->get('/about')->assertOk()->assertSee(route('schedule'))->assertSee(route('faq'))
+        ->assertDontSee('Is Penny Post open source?');
+    $this->get('/schedule')->assertOk()->assertSee(Message::scheduleDescription())
+        ->assertSeeInOrder(['Monday 11:59', 'Tuesday 12:00', 'Monday 12:00', 'Tuesday 12:00', 'Monday 12:01', 'Wednesday 12:00']);
+    $this->get('/faq')->assertOk()->assertSee('Is Penny Post open source?')->assertSee(route('schedule'));
+});

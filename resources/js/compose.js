@@ -14,6 +14,10 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
         recipientId: letter.recipientId,
         lastSelectedQuery: letter.recipientName,
         results: [],
+        active: -1,
+        searchVersion: 0,
+        searchStatus: '',
+        username: letter.username,
         open: false,
         body: letter.body,
         enclosureUrls: letter.enclosures,
@@ -45,6 +49,7 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
             // Old input (e.g. after a 419) may never have reached the database.
             if (this.draftId && !hasOldInput) this.lastSavedJson = JSON.stringify(this.payload());
             this.restoreLocal();
+            this.clearBlockedRecipient();
             const announce = () => window.dispatchEvent(new CustomEvent('journal-mode', { detail: this.toSelf }));
             this.$watch('recipientId', announce);
             this.$nextTick(announce);
@@ -103,6 +108,7 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
             return {
                 body: this.body,
                 query: this.query,
+                username: this.username,
                 recipientId: this.recipientId,
                 enclosureUrls: [...this.enclosureUrls],
             };
@@ -226,6 +232,14 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
             } catch (e) {}
         },
 
+        clearBlockedRecipient() {
+            if (Number(this.recipientId) === letter.blockedSelfId) {
+                this.recipientId = '';
+                this.query = this.lastSelectedQuery = '';
+                this.recipientProblem = 'Enable your private journal in Preferences to write to yourself.';
+            }
+        },
+
         restoreLocal() {
             let stored = null;
             try {
@@ -237,6 +251,7 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
             if (letter.updatedAt && stored.savedAt < letter.updatedAt) return;
 
             this.body = stored.body;
+            this.username = stored.username ?? null;
             this.query = stored.query ?? this.query;
             this.lastSelectedQuery = this.query;
             this.recipientId = stored.recipientId ?? this.recipientId;
@@ -251,6 +266,7 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
                 lastSelectedQuery: this.serverCopy.query,
                 enclosureUrls: [...this.serverCopy.enclosureUrls],
             });
+            this.clearBlockedRecipient();
             this.restoredLocally = false;
             // The watchers fire after this tick; undo the local save they schedule.
             setTimeout(() => clearTimeout(this.localTimer));
@@ -258,33 +274,58 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
 
         // --- Choosing a recipient and sending ----------------------------------------
 
-        search() {
-            if (this.query !== this.lastSelectedQuery) {
-                this.recipientId = '';
-            }
+        dismissSearch() {
+            this.searchVersion++;
+            this.open = false;
+            this.active = -1;
+            this.searchStatus = '';
+        },
 
-            const query = this.query;
-            if (query.length < 1) { this.results = []; this.open = false; return; }
-            fetch(`${urls.search}?q=${encodeURIComponent(query)}`)
-                .then((r) => r.json())
-                .then((data) => {
-                    if (query !== this.query) return; // a newer search is on its way
-                    this.results = data;
-                    this.open = data.length > 0;
-                    this.selectExactMatch();
-                });
+        async search() {
+            this.dismissSearch();
+            const version = this.searchVersion;
+            this.results = [];
+            this.recipientId = '';
+            this.username = null;
+            this.recipientProblem = '';
+            const query = this.query.trim();
+            if (!query) return;
+            this.searchStatus = 'Searching…';
+            try {
+                const response = await fetch(`${urls.search}?q=${encodeURIComponent(query)}`, { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error();
+                const data = await response.json();
+                if (version !== this.searchVersion) return;
+                this.results = data;
+                this.open = data.length > 0;
+                this.searchStatus = this.open ? '' : 'No matches. Check the spelling or try a shorter name.';
+                this.selectExactMatch();
+            } catch {
+                if (version === this.searchVersion) this.searchStatus = 'Search failed. Check your connection and try again.';
+            }
+        },
+
+        moveOption(step) {
+            if (!this.results.length) return;
+            this.open = true;
+            const size = this.results.length;
+            this.active = this.active < 0 ? (step > 0 ? 0 : size - 1) : (this.active + step + size) % size;
+            this.$nextTick(() => document.getElementById('recipient-' + this.active)?.scrollIntoView({ block: 'nearest' }));
         },
 
         selectExactMatch() {
             const typed = this.query.trim().toLowerCase();
             const exact = this.results.filter((user) => user.name.trim().toLowerCase() === typed);
             if (exact.length === 1 && !this.recipientId) {
+                this.username = exact[0].username;
                 this.recipientId = exact[0].id;
                 this.lastSelectedQuery = this.query;
             }
         },
 
         select(user) {
+            this.dismissSearch();
+            this.username = user.username;
             this.recipientId = user.id;
             this.query = user.name;
             this.lastSelectedQuery = user.name;
@@ -315,7 +356,7 @@ export default function compose({ letter, hasOldInput, storageKeyPrefix, urls, m
                 this.$refs.form.requestSubmit();
                 return;
             }
-            this.$dispatch('open-modal', 'confirm-send');
+            this.$refs.confirmSend.showModal();
         },
     };
 }

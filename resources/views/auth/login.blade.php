@@ -1,13 +1,17 @@
 <x-guest-layout>
-    <div x-data="{ sent: @js(session('status') === 'login-link-sent') }">
+    <div x-data="{ submitting: false, sent: @js(session('status') === 'login-link-sent') }">
         <div x-show="sent" x-cloak>
             <div class="pp-stamp-badge text-sm mb-4">
                 {{ __("Check your inbox — we've sent a link to log in.") }}
             </div>
-            <p class="text-sm mb-4" style="color: var(--ink-soft);">
-                {{ __("Didn't get it, or need to fix a typo?") }}
-            </p>
-            <button type="button" @click="sent = false" class="pp-btn pp-btn-ghost">
+            <p class="text-sm mb-4 break-words">Sent to <strong>{{ session('loginEmail') }}</strong>. The link expires in 15 minutes.</p>
+            <p class="text-sm mb-4">If it hasn’t arrived, check your spam folder.</p>
+            <form method="POST" action="{{ route('login.link') }}" class="mb-3" x-data="{ busy: false }" @submit="busy = true">
+                @csrf
+                <input type="hidden" name="email" value="{{ session('loginEmail') }}">
+                <button class="pp-btn pp-btn-solid" :disabled="busy">Resend link</button>
+            </form>
+            <button type="button" @click="sent = false; $nextTick(() => $refs.email.select())" class="pp-btn pp-btn-ghost">
                 {{ __('Try a different email') }}
             </button>
         </div>
@@ -19,7 +23,7 @@
             </p>
 
             <form method="POST" action="{{ route('login.link') }}" class="space-y-4"
-                x-data="{ submitting: false }" @submit="submitting = true">
+                @submit="submitting = true">
                 @csrf
 
                 <div style="position:absolute;left:-9999px;" aria-hidden="true">
@@ -28,7 +32,7 @@
                 </div>
                 <div>
                     <x-input-label for="email" :value="__('Email')" />
-                    <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required
+                    <x-text-input id="email" x-ref="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', session('loginEmail'))" required
                         autofocus autocomplete="username" />
                     <x-input-error :messages="$errors->get('email')" class="mt-2" />
                 </div>

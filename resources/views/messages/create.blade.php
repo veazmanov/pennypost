@@ -37,11 +37,13 @@
         @php
             $compose = [
                 'letter' => [
+                    'blockedSelfId' => auth()->user()->journal_enabled ? null : auth()->id(),
                     'authorId' => auth()->user()->journal_enabled ? auth()->id() : null,
                     'id' => $letter->id,
                     'body' => old('body', $letter->body ?? ''),
-                    'recipientId' => old('recipient_id', $letter->recipient_id ?? request('to_id', '')),
-                    'recipientName' => old('recipient_name', $letter->recipient->name ?? request('to_name', '')),
+                    'recipientId' => old('recipient_id', $letter->recipient_id ?? $backTo?->id ?? ''),
+                    'username' => $backTo?->username,
+                    'recipientName' => old('recipient_name', $backTo?->name ?? ''),
                     'enclosures' => old('enclosures', $letter->enclosures ?? []),
                     'updatedAt' => $letter->updated_at?->getTimestampMs(),
                 ],
@@ -66,7 +68,7 @@
         <div class="pp-content-wrap" x-data="compose(@js($compose))"
             x-on:toggle-fullscreen.window="fullscreen = !fullscreen"
             x-on:request-send.window="requestSend()"
-            x-on:keydown.escape.window="if (fullscreen) fullscreen = false">
+            x-on:keydown.escape.window="if (fullscreen && !$refs.confirmSend.open) fullscreen = false">
 
             <div x-show="fullscreen" x-cloak class="mb-6">
                 <button type="button" @click="fullscreen = false" class="pp-mono text-xs"
@@ -128,20 +130,30 @@
                                 {{-- Enter here must never submit: the form's default intent is a draft, so it would quietly save an unaddressed one. --}}
                                 <input id="recipient_name" placeholder=" " name="recipient_name" type="text" autocomplete="off"
                                     class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] min-w-0"
-                                    x-ref="recipient" x-model="query" @input="search()"
-                                    @keydown.enter.prevent="if (open && results.length) select(results[0])">
+                                    x-ref="recipient" :value="query" @input="query = $event.target.value; search()"
+                                    role="combobox" aria-autocomplete="list" aria-controls="recipient-options"
+                                    :aria-expanded="open" :aria-activedescendant="active >= 0 ? 'recipient-' + active : null"
+                                    @keydown.down.prevent="moveOption(1)" @keydown.up.prevent="moveOption(-1)"
+                                    @keydown.escape.stop="dismissSearch()" @blur="dismissSearch()"
+                                    @keydown.enter.prevent="if (open && active >= 0) select(results[active])">
                             </span>
                         </div>
                         <input type="hidden" name="recipient_id" x-model="recipientId">
 
-                        <ul x-show="open" x-cloak @click.outside="open = false"
-                            class="absolute z-10 mt-1 w-64 bg-[var(--paper-card)] border border-[var(--line)] shadow-lg divide-y divide-[var(--line)]">
-                            <template x-for="user in results" :key="user.id">
-                                <li @click="select(user)"
-                                    class="px-4 py-2 text-sm text-[var(--ink)] hover:bg-[var(--paper)] cursor-pointer"
-                                    x-text="user.name"></li>
+                        <ul id="recipient-options" role="listbox" x-show="open" x-cloak
+                            class="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto bg-[var(--paper-card)] border border-[var(--line)] shadow-lg">
+                            <template x-for="(user, index) in results" :key="user.id">
+                                <li role="option" :id="'recipient-' + index" :aria-selected="active === index"
+                                    @mousedown.prevent @click="select(user)" :class="active === index && 'underline font-bold'"
+                                    class="px-4 py-3 break-words hover:underline cursor-pointer">
+                                    <span x-text="user.name"></span>
+                                    <span class="text-sm" x-text="user.username ? '@' + user.username : '#' + user.id"></span>
+                                </li>
                             </template>
                         </ul>
+                        <p class="text-sm" role="status" x-text="searchStatus"></p>
+                        <p class="text-sm text-center break-all" x-show="recipientId && !open" x-cloak
+                            x-text="username ? '@' + username : '#' + recipientId"></p>
 
                         <p x-show="recipientProblem" x-cloak x-text="recipientProblem" role="alert"
                             class="mt-2 text-sm text-[var(--error-red)]"></p>
@@ -155,7 +167,7 @@
 
                     <div class="mt-8">
                         <label for="body" class="sr-only">{{ __('Your letter') }}</label>
-                        <textarea id="body" name="body" rows="10"
+                        <textarea id="body" placeholder="Start your letter here…" name="body" rows="10"
                             maxlength="{{ config('pennypost.max_letter_length') }}"
                             x-ref="body" x-model="body"
                             class="pp-textarea-plain pp-serif mt-3 text-[1.25rem] leading-[1.75]"></textarea>
@@ -183,14 +195,7 @@
                         {{ __('Sending is final — letters can\'t be unsent or edited once sealed.') }}
                     </p>
                     {{-- Formatted in the browser so it shows in the writer's own time zone. --}}
-                    <p class="pp-mono text-xs" style="color: var(--ink-soft); margin: 0;"
-                        x-data="deliveryPreview(@js($nextBatch->toIso8601String()), @js(config('pennypost.delivery_days')))"
-                        @focus.window="refresh()">
-                        {{ __('Seal now and it arrives') }}
-                        <span x-text="arrivesAt.toLocaleString(undefined, {
-                            weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
-                        })">{{ $nextBatch->utc()->format('l j F, H:i') }} UTC</span>
-                    </p>
+                    <x-delivery-preview :next-batch="$nextBatch" />
                 </div>
                 <p class="pp-mono text-xs" style="margin: 0;" role="status" x-text="saveStatus()"
                     :style="{ color: saveState === 'failed' ? 'var(--error-red)' : 'var(--ink-soft)' }"></p>
@@ -263,17 +268,21 @@
                     <span x-text="toSelf ? 'Save to journal' : 'Seal &amp; send'">Seal &amp; send</span>
                 </button>
             </div>
-            <x-modal name="confirm-send" :show="false" maxWidth="md">
-                <div class="p-6 sm:p-8">
-                    <h2 class="pp-serif text-lg font-medium" style="color: var(--ink);">
+            <dialog x-ref="confirmSend" aria-labelledby="seal-title" class="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 backdrop:bg-black/60">
+                <div class="pp-letter-card p-6 sm:p-8">
+                    <h2 id="seal-title" class="pp-serif text-lg font-medium" style="color: var(--ink);">
                         {{ __('Seal this letter?') }}
                     </h2>
+                    <p class="my-3 break-words" style="color: var(--ink)">To <strong x-text="query"></strong>
+                        <span x-text="username ? '@' + username : '#' + recipientId"></span>
+                    </p>
+                    <x-delivery-preview :next-batch="$nextBatch" />
                     <p class="mt-3 text-sm" style="color: var(--ink-soft);">
                         {{ __('Sending is final. Once a letter is sealed there is no way to unsend, unseal, or edit it — not even before delivery.') }}
                     </p>
-                    <div class="mt-6 flex justify-end gap-3">
+                    <div class="mt-6 flex flex-wrap justify-end gap-3">
                         <button type="button" class="pp-btn pp-btn-ghost" :disabled="submitting"
-                            @click="$dispatch('close-modal', 'confirm-send')">
+                            autofocus @click="$refs.confirmSend.close()">
                             {{ __('Keep editing') }}
                         </button>
                         <button type="button" class="pp-btn pp-btn-solid" :disabled="submitting"
@@ -286,7 +295,8 @@
                         </button>
                     </div>
                 </div>
-            </x-modal>
+            </div>
+            </dialog>
 
             @if ($letter->exists && $letter->is_draft)
                 <div class="mt-4 flex justify-end">

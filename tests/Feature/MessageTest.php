@@ -44,8 +44,8 @@ test('a user can send a letter to themselves, and it becomes a journal note imme
     $this->get('/correspondence')->assertDontSee(route('correspondence.show', $user));
 });
 
-test('user search includes yourself so you can address a letter to yourself', function () {
-    $user = User::factory()->create(['name' => 'Ada Lovelace']);
+test('user search includes yourself with the journal enabled', function () {
+    $user = User::factory()->create(['name' => 'Ada Lovelace', 'journal_enabled' => true]);
     User::factory()->create(['name' => 'Ada Byron']);
 
     $this->actingAs($user)->getJson(route('users.search', ['q' => 'Ada']))
@@ -130,4 +130,16 @@ test('an unrecognized intent value is rejected rather than falling through to se
 
     $response->assertStatus(422);
     expect(Message::count())->toBe(0);
+});
+
+test('recipient search keeps duplicate exact names together ahead of partial matches', function () {
+    $sender = User::factory()->create();
+    foreach (range(1, 11) as $n) {
+        User::factory()->create(['name' => "A$n Sam"]);
+    }
+    User::factory()->create(['name' => 'Sam', 'username' => 'samone']);
+    User::factory()->create(['name' => 'Sam', 'username' => 'samtwo']);
+    $this->actingAs($sender)->getJson('/users/search?q=sam')->assertOk()
+        ->assertJsonPath('0.username', 'samone')->assertJsonPath('1.username', 'samtwo')
+        ->assertJsonMissingPath('0.email');
 });

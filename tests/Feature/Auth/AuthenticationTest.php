@@ -17,6 +17,7 @@ test('requesting a login link sends a notification to an existing user', functio
 
     $response->assertRedirect(route('login'));
     $response->assertSessionHas('status', 'login-link-sent');
+    $this->get('/login')->assertSee($user->email)->assertSee('15 minutes')->assertSee('Resend link');
     Notification::assertSentTo($user, LoginLinkNotification::class);
 });
 

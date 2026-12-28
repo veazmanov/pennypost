@@ -42,11 +42,13 @@
                     {{ __('Member since :date.', ['date' => $profile->created_at->format('F Y')]) }}
                 </p>
 
-                <a href="{{ route('messages.create', ['to_id' => $profile->id, 'to_name' => $profile->name]) }}"
-                    class="pp-btn pp-btn-solid">
-                    {{ __('Write to :name', ['name' => $profile->name]) }}
-                    <x-icons.pen />
-                </a>
+                @if (auth()->guest() || ! $profile->is(auth()->user()) || auth()->user()->journal_enabled)
+                    <a href="{{ route('messages.create', ['to_id' => $profile->id, 'to_name' => $profile->name]) }}"
+                        class="pp-btn pp-btn-solid">
+                        {{ __('Write to :name', ['name' => $profile->name]) }}
+                        <x-icons.pen />
+                    </a>
+                @endif
             </section>
         </main>
 

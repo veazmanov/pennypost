@@ -24,6 +24,9 @@
                     <div>
                         <p class="pp-serif font-medium uppercase" style="color: var(--ink);">{{ $person->name }}</p>
                         <p class="pp-mono text-xs mt-1" style="color: var(--ink-soft);">
+                            @if ($person->username)
+                                <span class="break-all">{{ '@'.$person->username }}</span> ·
+                            @endif
                             {{ __('Joined') }} {{ $person->created_at->format('M Y') }}
                         </p>
                     </div>

@@ -171,7 +171,7 @@ test('a draft save to a deleted recipient keeps the body and drops the recipient
 });
 
 test('a draft addressed to yourself keeps you as the recipient', function () {
-    $sender = User::factory()->create();
+    $sender = User::factory()->create(['journal_enabled' => true]);
 
     $response = $this->actingAs($sender)->post('/messages', [
         'intent' => 'draft',
@@ -319,7 +319,7 @@ test('autosave updates an existing draft and is lenient about half-finished fiel
 });
 
 test('autosave resolves a typed name, keeps yourself and drops a deleted member', function () {
-    $sender = User::factory()->create();
+    $sender = User::factory()->create(['journal_enabled' => true]);
     $recipient = User::factory()->create(['name' => 'Ada Lovelace']);
     $gone = User::factory()->create();
     $gone->delete();

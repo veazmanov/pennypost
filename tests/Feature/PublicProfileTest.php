@@ -38,13 +38,11 @@ test('a logged in visitor sees a write button on someone elses public profile', 
 });
 
 
-test('a user sees the write button on their own public profile too, as a preview', function () {
-        $user = User::factory()->create(['name' => 'Victor', 'username' => 'victor']);
-
-            $response = $this->actingAs($user)->get('/u/victor');
-
-            $response->assertOk();
-                $response->assertSee('Write to Victor');
+test('writing from your own profile requires the journal', function () {
+    $user = User::factory()->create(['name' => 'Victor', 'username' => 'victor', 'journal_enabled' => false]);
+    $this->actingAs($user)->get('/u/victor')->assertOk()->assertDontSee('Write to Victor');
+    $this->patch('/profile/journal', ['enabled' => 1])->assertRedirect();
+    $this->get('/u/victor')->assertOk()->assertSee('Write to Victor');
 });
 
 test('a guest is sent to log in when trying to write from a public profile link', function () {
