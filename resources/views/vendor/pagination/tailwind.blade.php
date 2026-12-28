@@ -1,7 +1,7 @@
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}"
         class="flex items-center justify-between gap-4 flex-wrap pt-2">
-        <p class="pp-mono text-xs" style="color: var(--ink-soft);">
+        <p class="pp-mono text-xs pp-muted">
             {{ __('Showing :first to :last of :total', [
                 'first' => $paginator->firstItem(),
                 'last' => $paginator->lastItem(),
@@ -22,7 +22,7 @@
 
             @foreach ($elements as $element)
                 @if (is_string($element))
-                    <span class="pp-mono text-xs" style="color: var(--ink-soft);" aria-disabled="true">{{ $element }}</span>
+                    <span class="pp-mono text-xs pp-muted" aria-disabled="true">{{ $element }}</span>
                 @endif
 
                 @if (is_array($element))

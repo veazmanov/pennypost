@@ -18,7 +18,7 @@
         <main class="flex-1 w-full flex flex-col sm:justify-center items-center pt-6 sm:pt-0">
             <a href="/" class="flex items-center gap-2 mb-6">
                 <span class="pp-brand-mark">P</span>
-                <span class="pp-serif font-semibold text-lg" style="color: var(--ink);">Penny Post</span>
+                <span class="pp-serif font-semibold text-lg pp-ink">Penny Post</span>
             </a>
 
             <div class="w-full sm:max-w-md px-6 py-8 pp-letter-card">

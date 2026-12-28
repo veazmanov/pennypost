@@ -4,7 +4,7 @@
             <div class="pp-stamp-badge text-sm mb-4">
                 {{ __("Check your inbox — we've sent a link to get started.") }}
             </div>
-            <p class="text-sm mb-4" style="color: var(--ink-soft);">
+            <p class="text-sm mb-4 pp-muted">
                 {{ __("Didn't get it, or need to fix a typo?") }}
             </p>
             <button type="button" @click="sent = false" class="pp-btn pp-btn-ghost">
@@ -14,7 +14,7 @@
 
         <div x-show="!sent" x-cloak>
             <h1 class="pp-serif text-2xl mb-3">{{ __('Create an account') }}</h1>
-            <p class="text-sm mb-4" style="color: var(--ink-soft);">
+            <p class="text-sm mb-4 pp-muted">
                 {{ __("Enter your email and we'll send you a link to get started.") }}
             </p>
 
@@ -22,10 +22,7 @@
                 x-data="{ submitting: false }" @submit="submitting = true">
                 @csrf
 
-                <div style="position:absolute;left:-9999px;" aria-hidden="true">
-                    <label for="website">Leave this field empty</label>
-                    <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
-                </div>
+                <x-honeypot />
 
                 <div>
                     <x-input-label for="email" :value="__('Email')" />
@@ -49,7 +46,7 @@
         </div>
     </div>
 
-    <p class="text-sm mt-6" style="color: var(--ink-soft);">
+    <p class="text-sm mt-6 pp-muted">
         {{ __('Already have an account?') }}
         <a href="{{ route('login') }}" class="pp-link">{{ __('Log in') }}</a>
     </p>

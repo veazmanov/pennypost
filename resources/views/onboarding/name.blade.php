@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <p class="text-sm mb-4" style="color: var(--ink-soft);">
+    <p class="text-sm mb-4 pp-muted">
         {{ __("What should we call you? Your letters will be signed and addressed to this name.") }}
     </p>
 
@@ -19,7 +19,7 @@
         </div>
     </form>
 
-    <form method="POST" action="{{ route('logout') }}" class="text-sm mt-6" style="color: var(--ink-soft);">
+    <form method="POST" action="{{ route('logout') }}" class="text-sm mt-6 pp-muted">
         @csrf
         {{ __('Signed in as :email.', ['email' => Auth::user()->email]) }}
         {{ __('Not you?') }}

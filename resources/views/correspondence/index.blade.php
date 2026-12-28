@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4 flex-wrap">
-            <h2 class="pp-serif font-semibold text-xl" style="color: var(--ink);">
+            <h2 class="pp-serif font-semibold text-xl pp-ink">
                 {{ __('My correspondence') }}
             </h2>
             <div class="flex items-center gap-3">
@@ -21,7 +21,7 @@
     <div class="py-6 sm:py-12">
         <div class="pp-content-wrap">
             @if ($correspondences->isEmpty())
-                <div class="pp-paper-card p-6 text-sm space-y-3" style="color: var(--ink-soft);">
+                <div class="pp-paper-card p-6 text-sm space-y-3 pp-muted">
                     <p>{{ __("Your correspondence will appear here.") }}</p>
                     <a class="pp-link inline-block" href="{{ route('directory.index') }}">Find someone in the directory</a>
                 </div>
@@ -33,10 +33,10 @@
                         <li>
                             <a href="{{ route('correspondence.show', $thread) }}"
                                 class="pp-thread-link flex items-baseline justify-between gap-4 px-4 py-4 sm:px-8">
-                                <span class="pp-serif font-medium uppercase min-w-0 break-words" style="color: var(--ink);">
+                                <span class="pp-serif font-medium uppercase min-w-0 break-words pp-ink">
                                     {{ $thread->name }}
                                 </span>
-                                <span class="pp-mono text-xs shrink-0" style="color: var(--ink-soft);">
+                                <span class="pp-mono text-xs shrink-0 pp-muted">
                                     @if ($thread->draftCount)
                                         {{ trans_choice('Draft|:count drafts', $thread->draftCount, ['count' => $thread->draftCount]) }}
                                     @endif

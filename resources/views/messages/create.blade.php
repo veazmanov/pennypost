@@ -5,10 +5,7 @@
             style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;">
             <div>
                 @if ($backTo)
-                    <a href="{{ route('correspondence.show', $backTo) }}" class="pp-mono text-xs block"
-                        style="color: var(--ink-soft); text-decoration: none;"
-                        onmouseover="this.style.color='var(--ink)'"
-                        onmouseout="this.style.color='var(--ink-soft)'">
+                    <a href="{{ route('correspondence.show', $backTo) }}" class="pp-mono text-xs block pp-quiet-link">
                         ← {{ __('Back') }}
                     </a>
                 @endif
@@ -66,8 +63,7 @@
             x-on:keydown.escape.window="if (fullscreen && !$refs.confirmSend.open) fullscreen = false">
 
             <div x-show="fullscreen" x-cloak class="mb-6">
-                <button type="button" @click="fullscreen = false" class="pp-mono text-xs"
-                    style="color: var(--ink-soft); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;">
+                <button type="button" @click="fullscreen = false" class="pp-mono text-xs pp-text-action">
                     {{ __('← Exit full screen') }}
                 </button>
             </div>
@@ -108,7 +104,7 @@
                     <input type="hidden" name="_method" value="PUT" :disabled="!draftId" @disabled(! $letter->exists)>
 
                     <div class="text-right">
-                        <p class="pp-serif" style="color: var(--ink-soft);">
+                        <p class="pp-serif pp-muted">
                             {{ now()->format('j F Y') }}
                         </p>
                     </div>
@@ -129,7 +125,7 @@
                     </div>
 
                     <div class="mt-8 text-right">
-                        <p class="pp-serif" style="color: var(--ink); font-size: 1.25rem; line-height: 1.75;">
+                        <p class="pp-serif pp-letter-text">
                             [{{ auth()->user()->name }}]
                         </p>
                     </div>

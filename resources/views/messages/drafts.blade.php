@@ -16,15 +16,15 @@
                 <div class="pp-paper-card p-4 sm:p-6">
                     <div class="flex items-baseline justify-between gap-4 flex-wrap">
                         <a href="{{ route('messages.edit', $draft) }}" class="pp-thread-link">
-                            <span class="pp-serif font-medium" style="color: var(--ink);">
+                            <span class="pp-serif font-medium pp-ink">
                                 {{ $draft->recipient->name ?? __('No recipient yet') }}
                             </span>
                         </a>
-                        <span class="pp-mono text-xs" style="color: var(--ink-soft);">
+                        <span class="pp-mono text-xs pp-muted">
                             {{ __('Last touched') }} {{ $draft->updated_at->diffForHumans() }}
                         </span>
                     </div>
-                    <p class="mt-2 text-base break-words line-clamp-2" style="color: var(--ink-soft);">
+                    <p class="mt-2 text-base break-words line-clamp-2 pp-muted">
                         {{ $draft->body !== '' ? $draft->body : __('(empty letter)') }}
                     </p>
 
@@ -42,7 +42,7 @@
                     </div>
                 </div>
             @empty
-                <div class="pp-paper-card p-6 text-sm" style="color: var(--ink-soft);">
+                <div class="pp-paper-card p-6 text-sm pp-muted">
                     {{ __("No drafts sitting around. Start one whenever you're ready.") }}
                 </div>
             @endforelse

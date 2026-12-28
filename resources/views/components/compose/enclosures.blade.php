@@ -1,7 +1,7 @@
 <div class="mt-6">
     <template x-if="enclosureUrls.length === 0">
         <button type="button" @click="enclosureUrls.push('')"
-            class="pp-mono text-xs" style="color: var(--ink-soft); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;">
+            class="pp-mono text-xs pp-text-action">
             {{ __('+ Enclose a link') }}
         </button>
     </template>
@@ -33,7 +33,7 @@
 
         <button type="button" @click="enclosureUrls.push('')"
             x-show="enclosureUrls.length < {{ config('pennypost.max_enclosures') }}"
-            class="pp-mono text-xs mt-3" style="color: var(--ink-soft); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;">
+            class="pp-mono text-xs mt-3 pp-text-action">
             {{ __('+ Add another link') }}
         </button>
 

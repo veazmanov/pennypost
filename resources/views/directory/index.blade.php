@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="pp-serif font-semibold text-xl" style="color: var(--ink);">
+        <h2 class="pp-serif font-semibold text-xl pp-ink">
             {{ __('Directory') }}
         </h2>
     </x-slot>
@@ -12,7 +12,7 @@
                     <x-text-input type="text" name="q" aria-label="Search by name" value="{{ $query }}" placeholder="{{ __('Search by name…') }}"
                         class="w-full" />
                 </form>
-                <p class="pp-mono text-xs whitespace-nowrap" style="color: var(--ink-soft);">
+                <p class="pp-mono text-xs whitespace-nowrap pp-muted">
                     {{ trans_choice(':count member|:count members', $totalMembers, ['count' => $totalMembers]) }}
                 </p>
             </div>
@@ -22,8 +22,8 @@
                     class="pp-paper-card p-4 sm:p-6 flex items-center justify-between gap-4 flex-wrap"
                     style="text-decoration: none;">
                     <div>
-                        <p class="pp-serif font-medium uppercase" style="color: var(--ink);">{{ $person->name }}</p>
-                        <p class="pp-mono text-xs mt-1" style="color: var(--ink-soft);">
+                        <p class="pp-serif font-medium uppercase pp-ink">{{ $person->name }}</p>
+                        <p class="pp-mono text-xs mt-1 pp-muted">
                             @if ($person->username)
                                 <span class="break-all">{{ '@'.$person->username }}</span> ·
                             @endif
@@ -32,7 +32,7 @@
                     </div>
                 </a>
             @empty
-                <div class="pp-paper-card p-6 text-sm" style="color: var(--ink-soft);">
+                <div class="pp-paper-card p-6 text-sm pp-muted">
                     {{ __('No one matches that search.') }}
                 </div>
             @endforelse

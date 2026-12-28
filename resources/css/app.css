@@ -9,3 +9,13 @@
 @import "./correspondence.css";
 @import "./journal.css";
 @import "./accessibility.css";
+
+@layer utilities {
+    .pp-ink {
+        color: var(--ink);
+    }
+
+    .pp-muted {
+        color: var(--ink-soft);
+    }
+}

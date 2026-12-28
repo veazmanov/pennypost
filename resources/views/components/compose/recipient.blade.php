@@ -1,7 +1,6 @@
 <div class="relative mt-6 mx-auto w-fit max-w-full">
     <div class="inline-flex items-baseline max-w-full">
-        <label for="recipient_name" class="pp-serif shrink-0 italic"
-            style="color: var(--ink); font-size: 1.25rem; line-height: 1.75; margin-right: 0.75rem;">{{ __('To') }}</label>
+        <label for="recipient_name" class="pp-serif shrink-0 italic pp-letter-text mr-3">{{ __('To') }}</label>
         {{-- The hidden copy of the name sizes the grid cell, so the input grows with what's typed. --}}
         <span class="inline-grid min-w-0">
             <span aria-hidden="true"

@@ -18,7 +18,7 @@
 
         <div x-show="!sent" x-cloak>
             <h1 class="pp-serif text-2xl mb-3">{{ __('Log in') }}</h1>
-            <p class="text-sm mb-4" style="color: var(--ink-soft);">
+            <p class="text-sm mb-4 pp-muted">
                 {{ __("Enter your email and we'll send you a link to log in.") }}
             </p>
 
@@ -26,10 +26,7 @@
                 @submit="submitting = true">
                 @csrf
 
-                <div style="position:absolute;left:-9999px;" aria-hidden="true">
-                    <label for="website">Leave this field empty</label>
-                    <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
-                </div>
+                <x-honeypot />
                 <div>
                     <x-input-label for="email" :value="__('Email')" />
                     <x-text-input id="email" x-ref="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', session('loginEmail'))" required
@@ -52,7 +49,7 @@
         </div>
     </div>
 
-    <p class="text-sm mt-6" style="color: var(--ink-soft);">
+    <p class="text-sm mt-6 pp-muted">
         {{ __('New here?') }}
         <a href="{{ route('register') }}" class="pp-link">{{ __('Create an account') }}</a>
     </p>

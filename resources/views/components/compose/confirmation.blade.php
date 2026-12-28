@@ -1,14 +1,14 @@
 @props(['nextBatch'])
 <dialog x-ref="confirmSend" aria-labelledby="seal-title" class="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 backdrop:bg-black/60">
     <div class="pp-letter-card p-6 sm:p-8">
-        <h2 id="seal-title" class="pp-serif text-lg font-medium" style="color: var(--ink);">
+        <h2 id="seal-title" class="pp-serif text-lg font-medium pp-ink">
             {{ __('Seal this letter?') }}
         </h2>
         <p class="my-3 break-words" style="color: var(--ink)">To <strong x-text="query"></strong>
             <span x-text="username ? '@' + username : '#' + recipientId"></span>
         </p>
         <x-delivery-preview :next-batch="$nextBatch" />
-        <p class="mt-3 text-sm" style="color: var(--ink-soft);">
+        <p class="mt-3 text-sm pp-muted">
             {{ __('Sending is final. Once a letter is sealed there is no way to unsend, unseal, or edit it — not even before delivery.') }}
         </p>
         <div class="mt-6 flex flex-wrap justify-end gap-3">

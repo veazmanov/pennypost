@@ -86,4 +86,24 @@
         background: var(--error-red);
         color: var(--paper-card);
     }
+
+    .pp-text-action {
+        color: var(--ink-soft);
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .pp-quiet-link {
+        color: var(--ink-soft);
+        text-decoration: none;
+    }
+
+    .pp-quiet-link:hover,
+    .pp-quiet-link:focus-visible {
+        color: var(--ink);
+    }
 }

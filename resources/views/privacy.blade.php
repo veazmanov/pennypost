@@ -13,26 +13,12 @@
 
 <body>
     <div class="pp-wrap">
-        <nav class="pp-nav">
-            <a href="{{ url('/') }}" class="pp-brand">
-                <span class="pp-brand-mark">P</span>
-                <span class="pp-brand-name pp-serif">Penny Post</span>
-            </a>
-            <div class="pp-navlinks">
-                @auth
-                    <a href="{{ route('correspondence.index') }}"
-                        class="pp-btn pp-btn-solid">{{ __('My correspondence') }}</a>
-                @else
-                    <a href="{{ route('login') }}" class="pp-btn pp-btn-ghost">{{ __('Log in') }}</a>
-                    <a href="{{ route('register') }}" class="pp-btn pp-btn-solid">{{ __('Sign up') }}</a>
-                @endauth
-            </div>
-        </nav>
+        <x-public-nav />
 
         <main>
-            <section class="pp-section" style="border-top: none; padding-top: 24px;">
+            <section class="pp-section pp-section-intro">
                 <p class="pp-eyebrow">{{ __('Privacy') }}</p>
-                <h1 class="pp-h1 pp-serif" style="font-size: 40px;">{{ __('What Penny Post does with your data') }}</h1>
+                <h1 class="pp-h1 pp-serif">{{ __('What Penny Post does with your data') }}</h1>
                 <p class="pp-lede">
                     {{ __('Penny Post is a small, personally-run project. This page explains, plainly, what data is collected, why, and what your rights are — including under the EU General Data Protection Regulation (GDPR).') }}
                 </p>
@@ -43,7 +29,7 @@
                     <p class="pp-kicker">{{ __('What we collect') }}</p>
                     <h2 class="pp-h2 pp-serif">{{ __('Just the essentials') }}</h2>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 24px; max-width: 60ch;">
+                <div class="pp-policy-list">
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Account information') }}</h3>
                         <p class="pp-stamp-body">
@@ -70,7 +56,7 @@
                     <p class="pp-kicker">{{ __('Why we collect it') }}</p>
                     <h2 class="pp-h2 pp-serif">{{ __('Legal basis for processing') }}</h2>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 24px; max-width: 60ch;">
+                <div class="pp-policy-list">
                     <div>
                         <h3 class="pp-stamp-title">{{ __('To provide the service') }}</h3>
                         <p class="pp-stamp-body">
@@ -91,7 +77,7 @@
                     <p class="pp-kicker">{{ __('Who else sees it') }}</p>
                     <h2 class="pp-h2 pp-serif">{{ __('Third parties and hosting') }}</h2>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 24px; max-width: 60ch;">
+                <div class="pp-policy-list">
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Hosting') }}</h3>
                         <p class="pp-stamp-body">
@@ -134,7 +120,7 @@
                     <p class="pp-kicker">{{ __('Your rights') }}</p>
                     <h2 class="pp-h2 pp-serif">{{ __('What you can do') }}</h2>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 24px; max-width: 60ch;">
+                <div class="pp-policy-list">
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Access and correction') }}</h3>
                         <p class="pp-stamp-body">

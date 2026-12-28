@@ -30,8 +30,7 @@
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button
-                            class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md transition ease-in-out duration-150"
-                            style="color: var(--ink-soft);">
+                            class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md transition ease-in-out duration-150 pp-muted">
                             <div>{{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
@@ -66,8 +65,7 @@
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
                 <button @click="open = ! open"
-                    class="inline-flex items-center justify-center p-2 rounded-md transition duration-150 ease-in-out"
-                    style="color: var(--ink-soft);">
+                    class="inline-flex items-center justify-center p-2 rounded-md transition duration-150 ease-in-out pp-muted">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex"
                             stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -100,8 +98,8 @@
         <!-- Responsive Preferences Options -->
         <div class="pt-4 pb-1" style="border-top: 1px solid var(--line);">
             <div class="px-4">
-                <div class="font-medium text-base" style="color: var(--ink);">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm" style="color: var(--ink-soft);">{{ Auth::user()->email }}</div>
+                <div class="font-medium text-base pp-ink">{{ Auth::user()->name }}</div>
+                <div class="font-medium text-sm pp-muted">{{ Auth::user()->email }}</div>
             </div>
 
             <div class="mt-3 space-y-1">

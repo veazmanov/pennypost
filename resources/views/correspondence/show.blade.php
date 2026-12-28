@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4 flex-wrap">
-            <h2 class="pp-serif font-semibold text-xl" style="color: var(--ink);">
+            <h2 class="pp-serif font-semibold text-xl pp-ink">
                 {{ $person->name }}
             </h2>
             @if (! $person->is(auth()->user()))
@@ -41,10 +41,7 @@
                         <ul class="space-y-2">
                             @foreach ($letters as $letter)
                                 <li>
-                                    <a href="#letter-{{ $letter->id }}" @class(['pp-mono text-xs block', 'font-bold' => $letter->isUnreadBy(auth()->user())])
-                                        style="color: var(--ink-soft); text-decoration: none; line-height: 1.5;"
-                                        onmouseover="this.style.color='var(--ink)'"
-                                        onmouseout="this.style.color='var(--ink-soft)'">
+                                    <a href="#letter-{{ $letter->id }}" @class(['pp-mono text-xs block pp-quiet-link leading-normal', 'font-bold' => $letter->isUnreadBy(auth()->user())])>
                                         {{ $letter->sent_at->format('jS F') }}
                                     </a>
                                 </li>
@@ -65,7 +62,7 @@
 
                     @foreach ($drafts as $draft)
                         <a href="{{ route('messages.edit', $draft) }}" class="pp-paper-card block p-4 sm:p-6 mb-4">
-                            <p class="pp-mono text-xs" style="color: var(--ink-soft);">
+                            <p class="pp-mono text-xs pp-muted">
                                 {{ __('Draft') }} · {{ $draft->updated_at->diffForHumans() }}
                             </p>
                             <p class="pp-serif text-xl break-words line-clamp-3 my-2">{{ $draft->body !== '' ? $draft->body : __('Empty draft') }}</p>
@@ -84,24 +81,21 @@
                                         <x-in-the-post :letter="$letter" />
                                     @endunless
                                     {{-- Bold for letters that were unread until this visit. --}}
-                                    <p @class(['pp-serif', 'font-bold' => $letter->isUnreadBy(auth()->user())]) style="color: var(--ink-soft);">
+                                    <p @class(['pp-serif pp-muted', 'font-bold' => $letter->isUnreadBy(auth()->user())])>
                                         {{ $letter->sent_at->format('j F Y') }}
                                     </p>
                                 </div>
 
-                                <p class="pp-serif mt-6 text-center"
-                                    style="color: var(--ink); font-size: 1.25rem; line-height: 1.75;">
+                                <p class="pp-serif mt-6 text-center pp-letter-text">
                                     <span class="italic">{{ __('To') }}</span>
                                     <span class="uppercase" style="margin-left: 0.75rem;">
                                         {{ $letter->recipient_id === auth()->id() ? auth()->user()->name : $person->name }}
                                     </span>
                                 </p>
 
-                                <p class="mt-8 whitespace-pre-wrap pp-serif"
-                                    style="color: var(--ink); font-size: 1.25rem; line-height: 1.75;">{{ $letter->body }}</p>
+                                <p class="mt-8 whitespace-pre-wrap pp-serif pp-letter-text">{{ $letter->body }}</p>
 
-                                <p class="mt-8 text-right pp-serif"
-                                    style="color: var(--ink); font-size: 1.25rem; line-height: 1.75;">
+                                <p class="mt-8 text-right pp-serif pp-letter-text">
                                     [{{ $letter->sender_id === auth()->id() ? auth()->user()->name : $person->name }}]
                                 </p>
 
@@ -146,7 +140,7 @@
                                 </div>
                             </div>
                         @empty
-                            <div class="px-4 py-8 sm:p-12 text-sm" style="color: var(--ink-soft);">
+                            <div class="px-4 py-8 sm:p-12 text-sm pp-muted">
                                 {{ __('Nothing here yet.') }}
                             </div>
                         @endforelse

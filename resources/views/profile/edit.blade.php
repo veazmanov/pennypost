@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="pp-serif font-semibold text-xl" style="color: var(--ink);">
+        <h2 class="pp-serif font-semibold text-xl pp-ink">
             {{ __('Preferences') }}
         </h2>
     </x-slot>
@@ -32,10 +32,10 @@
 
             <div class="p-4 sm:p-8 pp-letter-card">
                 <div class="max-w-xl">
-                    <h2 class="text-lg pp-serif font-medium" style="color: var(--ink);">
+                    <h2 class="text-lg pp-serif font-medium pp-ink">
                         {{ __('Download your data') }}
                     </h2>
-                    <p class="mt-1 text-sm" style="color: var(--ink-soft);">
+                    <p class="mt-1 text-sm pp-muted">
                         {{ __('Get a copy of your account information and every letter you\'ve sent, received, or drafted, in a portable JSON file.') }}
                     </p>
                     <a href="{{ route('profile.export') }}" class="pp-btn pp-btn-ghost mt-4 inline-flex">
@@ -46,10 +46,10 @@
 
             <div class="p-4 sm:p-8 pp-letter-card">
                 <div class="max-w-xl">
-                    <h2 class="text-lg pp-serif font-medium" style="color: var(--ink);">
+                    <h2 class="text-lg pp-serif font-medium pp-ink">
                         {{ __('Download as PDF') }}
                     </h2>
-                    <p class="mt-1 text-sm" style="color: var(--ink-soft);">
+                    <p class="mt-1 text-sm pp-muted">
                         {{ __('Get your correspondence as a printable PDF, formatted like the letters themselves.') }}
                     </p>
                     <button type="button" disabled title="{{ __('Coming soon!') }}" class="pp-btn pp-btn-ghost mt-4 inline-flex">

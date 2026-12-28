@@ -14,21 +14,7 @@
 
 <body>
     <div class="pp-wrap">
-        <nav class="pp-nav flex-wrap gap-4">
-            <a href="{{ url('/') }}" class="pp-brand">
-                <span class="pp-brand-mark">P</span>
-                <span class="pp-brand-name pp-serif">Penny Post</span>
-            </a>
-            <div class="pp-navlinks">
-                @auth
-                    <a href="{{ route('correspondence.index') }}"
-                        class="pp-btn pp-btn-solid">{{ __('My correspondence') }}</a>
-                @else
-                    <a href="{{ route('login') }}" class="pp-btn pp-btn-ghost">{{ __('Log in') }}</a>
-                    <a href="{{ route('register') }}" class="pp-btn pp-btn-solid">{{ __('Sign up') }}</a>
-                @endauth
-            </div>
-        </nav>
+        <x-public-nav class="flex-wrap gap-4" />
 
         <nav aria-label="About Penny Post" class="flex flex-wrap gap-6 border-b border-[var(--line)]">
             @foreach (['about' => 'About', 'schedule' => 'Schedule', 'faq' => 'FAQ'] as $route => $label)

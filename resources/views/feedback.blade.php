@@ -14,26 +14,12 @@
 
 <body>
     <div class="pp-wrap">
-        <nav class="pp-nav">
-            <a href="{{ url('/') }}" class="pp-brand">
-                <span class="pp-brand-mark">P</span>
-                <span class="pp-brand-name pp-serif">Penny Post</span>
-            </a>
-            <div class="pp-navlinks">
-                @auth
-                    <a href="{{ route('correspondence.index') }}"
-                        class="pp-btn pp-btn-solid">{{ __('My correspondence') }}</a>
-                @else
-                    <a href="{{ route('login') }}" class="pp-btn pp-btn-ghost">{{ __('Log in') }}</a>
-                    <a href="{{ route('register') }}" class="pp-btn pp-btn-solid">{{ __('Sign up') }}</a>
-                @endauth
-            </div>
-        </nav>
+        <x-public-nav />
 
         <main>
-            <section class="pp-section" style="border-top: none; padding-top: 24px;">
+            <section class="pp-section pp-section-intro">
                 <p class="pp-eyebrow">{{ __('Feedback') }}</p>
-                <h1 class="pp-h1 pp-serif" style="font-size: 40px;">{{ __('Tell us what you think') }}</h1>
+                <h1 class="pp-h1 pp-serif">{{ __('Tell us what you think') }}</h1>
                 <p class="pp-lede">
                     {{ __("Found a bug, or have an idea for making Penny Post better? Let us know below. Name and email are both optional — but if you leave an email, we can reply.") }}
                 </p>
@@ -48,10 +34,7 @@
                     style="max-width: 480px;" x-data="{ submitting: false }" @submit="submitting = true">
                     @csrf
 
-                    <div style="position:absolute;left:-9999px;" aria-hidden="true">
-                        <label for="website">Leave this field empty</label>
-                        <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
-                    </div>
+                    <x-honeypot />
 
                     <div>
                         <x-input-label for="name" :value="__('Name (optional)')" />

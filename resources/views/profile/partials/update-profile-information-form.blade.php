@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="text-lg pp-serif font-medium" style="color: var(--ink);">
+        <h2 class="text-lg pp-serif font-medium pp-ink">
             {{ __('Profile Information') }}
         </h2>
 
-        <p class="mt-1 text-sm" style="color: var(--ink-soft);">
+        <p class="mt-1 text-sm pp-muted">
             {{ __("Update your account's profile information and email address.") }}
         </p>
     </header>
@@ -33,7 +33,7 @@
                     {{ __('Enable public profile') }}
                 </span>
             </label>
-            <p class="mt-1 text-xs" style="color: var(--ink-soft);">
+            <p class="mt-1 text-xs pp-muted">
                 {{ __('A shareable page with your name and a way for anyone to write to you — handy for a bio link. Off by default.') }}
             </p>
 
@@ -41,7 +41,7 @@
                 <x-input-label for="username" :value="__('Username')" />
                 <x-text-input id="username" name="username" type="text" class="mt-1 block w-full" x-ref="usernameInput"
                     :value="old('username', $user->username)" autocomplete="off" placeholder="{{ __('e.g. victor') }}" />
-                <p class="mt-1 text-xs" style="color: var(--ink-soft);">
+                <p class="mt-1 text-xs pp-muted">
                     {{ __('Lowercase letters, numbers, hyphens and underscores only.') }}
                 </p>
                 <x-input-error class="mt-2" :messages="$errors->get('username')" />
@@ -81,8 +81,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm"
-                    style="color: var(--ink-soft);"
+                    class="text-sm pp-muted"
                 >{{ __('Saved.') }}</p>
             @endif
         </div>
