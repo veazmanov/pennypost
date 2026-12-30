@@ -59,6 +59,26 @@
                     @endforeach
                 </ul>
             @endif
+
+            <div class="mt-8 flex items-baseline justify-between gap-4">
+                <h3 class="pp-serif font-semibold text-xl pp-ink">{{ __('Circulars') }}</h3>
+                <a href="{{ route('circulars.create') }}" class="pp-link text-sm">{{ __('New circular') }}</a>
+            </div>
+            @if ($circulars->isNotEmpty())
+                <ul class="mt-4 pp-paper-card pp-letter-bleed divide-y divide-[var(--page-bg)]">
+                    @foreach ($circulars as $circular)
+                        <li>
+                            <a href="{{ route('circulars.show', $circular) }}"
+                                class="pp-thread-link flex items-baseline justify-between gap-4 px-4 py-4 sm:px-8">
+                                <span class="pp-serif font-medium uppercase min-w-0 break-words pp-ink">{{ $circular->name }}</span>
+                                <span @class(['pp-mono text-xs shrink-0 pp-muted', 'font-bold' => $circular->hasUnread])>
+                                    {{ trans_choice(':count letter|:count letters', $circular->letterCount, ['count' => $circular->letterCount]) }}{{ $circular->hasUnread ? ' · '.__('Unread') : '' }}
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
     </div>
 </x-app-layout>

@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CircularController;
 use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\UserSearchController;
@@ -61,6 +62,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/correspondence', [CorrespondenceController::class, 'index'])->name('correspondence.index');
     Route::get('/correspondence/{person}', [CorrespondenceController::class, 'show'])->name('correspondence.show');
 
+
+    Route::controller(CircularController::class)->prefix('circulars')->name('circulars.')->group(function () {
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{circular}', 'show')->name('show');
+        Route::post('/{circular}/members', 'addMember')->middleware('throttle:60,1')->name('members.store');
+        Route::delete('/{circular}/membership', 'leave')->name('leave');
+    });
 
     Route::get('/messages/drafts', [MessageController::class, 'drafts'])->name('messages.drafts');
     Route::get('/messages/create', [MessageController::class, 'create'])->name('messages.create');

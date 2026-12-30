@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -35,6 +36,11 @@ class User extends Authenticatable
     public function journalEntries(): HasMany
     {
         return $this->sentMessages()->whereColumn('sender_id', 'recipient_id')->whereNotNull('journal_date');
+    }
+
+    public function circulars(): BelongsToMany
+    {
+        return $this->belongsToMany(Circular::class)->withPivot('last_read_at')->withTimestamps();
     }
 
     public function sentMessages(): HasMany

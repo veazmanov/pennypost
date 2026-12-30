@@ -17,6 +17,7 @@ class CorrespondenceController extends Controller
 
         $threads = Message::query()
             ->whereNull('journal_date')
+            ->whereNull('circular_id')
             ->where(function ($query) use ($request, $userId) {
                 $query->where(fn ($letters) => $letters->visibleTo($userId))
                     ->orWhere(fn ($drafts) => $drafts->drafts()->where('sender_id', $userId)
@@ -42,7 +43,16 @@ class CorrespondenceController extends Controller
             ->drafts()
             ->count();
 
+        $circulars = $request->user()->circulars()
+            ->withCount(['letters as letterCount' => fn ($letters) => $letters->visibleTo($userId)])
+            ->withExists(['letters as hasUnread' => fn ($letters) => $letters->delivered()
+                ->where('sender_id', '!=', $userId)
+                ->whereColumn('messages.delivered_at', '>', 'circular_user.last_read_at')])
+            ->orderBy('name')
+            ->get();
+
         return view('correspondence.index', [
+            'circulars' => $circulars,
             'correspondences' => $correspondences,
             'draftCount' => $drafts,
         ]);

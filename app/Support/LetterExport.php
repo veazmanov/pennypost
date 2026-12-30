@@ -32,7 +32,7 @@ class LetterExport
         $this->isDraft = $message->is_draft;
         // A draft hasn't been sent, so the last edit is the closest thing to a date.
         $this->date = $this->isDraft ? $message->updated_at : $message->sent_at;
-        $this->to = $message->recipient?->name;
+        $this->to = $message->recipient?->name ?? $message->circular?->name;
         $this->from = (string) $message->sender?->name;
         // Browsers submit textareas with \r\n; the files always use \n.
         $this->body = str_replace(["\r\n", "\r"], "\n", (string) $message->body);

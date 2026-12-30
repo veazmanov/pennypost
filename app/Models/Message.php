@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 class Message extends Model
@@ -18,6 +19,7 @@ class Message extends Model
     protected $fillable = [
         'sender_id',
         'recipient_id',
+        'circular_id',
         'body',
         'enclosures',
         'is_draft',
@@ -87,6 +89,11 @@ class Message extends Model
         return $this->belongsTo(User::class, 'recipient_id')->withTrashed();
     }
 
+    public function circular(): BelongsTo
+    {
+        return $this->belongsTo(Circular::class);
+    }
+
     public function isDelivered(): bool
     {
         return $this->delivered_at !== null;
@@ -131,7 +138,8 @@ class Message extends Model
 
     /**
      * Sealed letters this user is allowed to see: every delivered letter
-     * they sent or received, plus their own letters still in the post.
+     * they sent or received, or that went to a circular they are in, plus
+     * their own letters still in the post.
      * Someone else's letter to them stays hidden until post day.
      */
     public function scopeVisibleTo(Builder $query, User|int $user): Builder
@@ -140,7 +148,8 @@ class Message extends Model
 
         return $query->sent()
             ->where(function ($query) use ($userId) {
-                $query->where('sender_id', $userId)->orWhere('recipient_id', $userId);
+                $query->where('sender_id', $userId)->orWhere('recipient_id', $userId)
+                    ->orWhereIn('circular_id', DB::table('circular_user')->where('user_id', $userId)->select('circular_id'));
             })
             ->where(function ($query) use ($userId) {
                 $query->whereNotNull('delivered_at')->orWhere('sender_id', $userId);
