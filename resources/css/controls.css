@@ -13,18 +13,6 @@
         letter-spacing: 0.04em;
     }
 
-    .pp-brand-mark {
-        width: 30px;
-        height: 30px;
-        border-radius: 9999px;
-        border: 1.5px solid var(--logo-red);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--logo-red);
-        font-size: 13px;
-    }
-
     .pp-link {
         color: var(--ink-soft);
         text-decoration: underline;

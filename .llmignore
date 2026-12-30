@@ -36,7 +36,6 @@ tests/Feature/ExampleTest.php
 phpunit.xml
 
 # Breeze components you rarely touch
-resources/views/components/application-logo.blade.php
 resources/views/components/auth-session-status.blade.php
 resources/views/components/danger-button.blade.php
 resources/views/components/dropdown.blade.php

@@ -14,8 +14,16 @@
         color: var(--ink);
     }
     .pp-brand-name {
-        font-size: 19px;
+        font-family: var(--serif);
+        font-size: 24px;
         font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    /* ET Book has no bold italic, so keep the browser from faking one. */
+    .pp-brand-name i {
+        font-weight: 400;
+        margin-right: 0.03em;
     }
     .pp-navlinks {
         display: flex;

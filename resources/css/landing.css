@@ -107,12 +107,8 @@
         text-align: center;
     }
 
-    .pp-hero-brand .pp-brand-mark {
-        border-color: #fff;
-        color: #fff;
-    }
-
     .pp-hero-brand .pp-brand-name {
+        font-size: 36px;
         color: #fff;
     }
 

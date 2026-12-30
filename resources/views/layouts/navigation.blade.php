@@ -5,8 +5,8 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('correspondence.index') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current" style="color: var(--accent);" />
+                    <a href="{{ route('correspondence.index') }}" class="pp-brand">
+                        <x-brand-name />
                     </a>
                 </div>
 

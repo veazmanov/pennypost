@@ -1,7 +1,6 @@
 <nav {{ $attributes->class(['pp-nav']) }}>
     <a href="{{ url('/') }}" class="pp-brand">
-        <span class="pp-brand-mark">P</span>
-        <span class="pp-brand-name pp-serif">Penny Post</span>
+        <x-brand-name />
     </a>
     <div class="pp-navlinks">
         @auth

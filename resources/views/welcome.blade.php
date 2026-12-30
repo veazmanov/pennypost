@@ -37,10 +37,7 @@
 
             <div class="pp-hero-center">
                 <div class="pp-hero-brand">
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
-                        <span class="pp-brand-mark">P</span>
-                        <span class="pp-brand-name pp-serif">Penny Post</span>
-                    </div>
+                    <x-brand-name />
                     <p class="pp-hero-tagline">{{ __('Write a letter online. The post comes once a day.') }}</p>
                 </div>
 
@@ -57,8 +54,7 @@
         @auth
             <nav class="pp-nav">
                 <a href="{{ url('/') }}" class="pp-brand">
-                    <span class="pp-brand-mark">P</span>
-                    <span class="pp-brand-name pp-serif">Penny Post</span>
+                    <x-brand-name />
                 </a>
                 <div class="pp-navlinks">
                     <a href="{{ route('correspondence.index') }}"

@@ -45,8 +45,7 @@
        between "text" and "accent" grey, so stop pretending there is. */
         --accent: var(--ink);
 
-        /* The two deliberate exceptions — unchanged. */
-        --logo-red: #af3029;
+        /* The one deliberate exception: severe errors only. */
         --error-red: #ff8282;
 
         /* Letter — 4 shades, theme-independent */
