@@ -57,7 +57,7 @@ class LetterExport
             'From: '.$this->from,
         ]);
 
-        $text = implode("\n", $lines)."\n\n".$this->body;
+        $text = implode("\n", $lines)."\n\n".LetterText::plain($this->body);
 
         if ($this->enclosures !== []) {
             $text .= "\n\nEnclosed:\n".implode("\n", $this->enclosures);

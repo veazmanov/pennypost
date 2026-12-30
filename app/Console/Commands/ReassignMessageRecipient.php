@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Message;
 use App\Models\User;
+use App\Support\LetterText;
 use Illuminate\Console\Command;
 
 class ReassignMessageRecipient extends Command
@@ -58,7 +59,7 @@ class ReassignMessageRecipient extends Command
                 $m->sent_at?->format('Y-m-d') ?? '—',
                 $m->isDelivered() ? 'yes' : 'no',
                 $m->is_draft ? 'yes' : 'no',
-                str($m->body)->limit(60),
+                str(LetterText::plain($m->body))->limit(60),
             ])
         );
 

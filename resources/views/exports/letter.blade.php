@@ -55,7 +55,7 @@
         <p class="to"><em>{{ __('To') }}</em><span class="name">{{ $letter->to }}</span></p>
     @endif
 
-    <div class="body">{{ $letter->body }}</div>
+    <div class="body">{{ \App\Support\LetterText::html($letter->body) }}</div>
 
     <p class="from">[{{ $letter->from }}]</p>
 
