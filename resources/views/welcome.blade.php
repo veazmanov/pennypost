@@ -9,6 +9,7 @@
     <title>{{ config('app.name', 'Penny Post') }}</title>
 
     @vite('resources/css/app.css')
+    <x-font-gate />
 </head>
 
 <body>

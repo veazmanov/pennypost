@@ -41,6 +41,7 @@ for (const [width, limit] of Object.entries(limits)) {
 const aboutFonts = [
     'et-book/et-book-roman-line-figures.woff2',
     'et-book/et-book-bold-line-figures.woff2',
+    'et-book/et-book-display-italic-old-style-figures.woff2',
     'space-mono/space-mono-latin-400-normal.woff2',
 ];
 const stats = {

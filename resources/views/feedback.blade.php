@@ -10,6 +10,7 @@
     <title>{{ __('Feedback') }} — {{ config('app.name', 'Penny Post') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-font-gate />
 </head>
 
 <body>
