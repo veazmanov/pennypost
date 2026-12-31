@@ -1,5 +1,5 @@
 // Mixed into the same Alpine scope as the writer and recipient fields.
-export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages }) {
+export function autosave({ letter, justSaved, hasOldInput, storageKeyPrefix, urls, messages }) {
     return {
         storageKey: storageKeyPrefix + (letter.id ?? 'new'),
         serverCopy: null,
@@ -13,8 +13,9 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
         lastAutosaveAt: Date.now(),
         autosaving: false,
         pendingSubmit: false,
-        saveState: '',
-        savedAt: null,
+        saveAgain: false,
+        saveState: justSaved ? 'saved' : '',
+        savedAt: letter.updatedAt ? new Date(letter.updatedAt) : null,
 
         startAutosave() {
             this.serverCopy = this.snapshot();
@@ -83,6 +84,21 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
 
         // --- Saving to the server -------------------------------------------------
 
+        // The save button. Saves in the background, so the page doesn't reload
+        // and the writer keeps their place.
+        saveNow() {
+            if (!this.$refs.form.reportValidity()) return;
+            // Background saves skip an empty new letter, but here it was asked for.
+            if (!this.draftId && !this.body.trim()) return this.submitLetter('draft');
+
+            if (!this.recipientId) this.selectExactMatch();
+            if (!this.recipientId && this.query.trim()) this.recipientProblem = messages.recipientNotFound;
+
+            if (this.autosaving) this.saveAgain = true;
+            else if (this.hasUnsavedChanges()) this.autosave();
+            else this.saveState = 'saved';
+        },
+
         autosave(leavingPage = false) {
             if (this.autosaving || this.submitting || !this.hasUnsavedChanges()) return;
 
@@ -127,7 +143,10 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
                     if (this.pendingSubmit) {
                         this.pendingSubmit = false;
                         this.$nextTick(() => this.$refs.form.requestSubmit());
+                    } else if (this.saveAgain) {
+                        this.autosave();
                     }
+                    this.saveAgain = false;
                 });
         },
 
@@ -152,7 +171,6 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
                 return;
             }
             this.submitting = true;
-            this.$dispatch('letter-submitting');
         },
 
         saveStatus() {

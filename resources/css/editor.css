@@ -44,18 +44,79 @@
         color: var(--paper);
     }
 
+    /* The compose page's tools stand beside the letter and follow as it scrolls. */
+    .pp-compose-side {
+        display: none;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+    }
+
+    .pp-compose-side--left {
+        right: calc(100% + 16px);
+    }
+
+    .pp-compose-side--right {
+        left: calc(100% + 16px);
+    }
+
+    .pp-compose-side > div {
+        position: sticky;
+        top: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pp-tool {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        color: var(--ink-soft);
+    }
+
+    .pp-tool:hover {
+        color: var(--ink);
+    }
+
+    .pp-tool:disabled {
+        opacity: 0.5;
+    }
+
+    /* Bleeds to the screen edges through .pp-content-wrap's gutter. */
+    .pp-compose-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin: 24px calc(-1 * var(--pp-gutter)) 0;
+        padding: 12px var(--pp-gutter) calc(12px + env(safe-area-inset-bottom));
+        background: var(--paper);
+        border-top: 1px solid var(--line);
+    }
+
+    @media (min-width: 1080px) {
+        .pp-compose-side {
+            display: block;
+        }
+
+        .pp-compose-bar {
+            display: none;
+        }
+    }
+
     .pp-content-wrap {
         --pp-gutter: clamp(1.5rem, 6vw, 4rem); /* was clamp(1.5rem, 6vw, 4.5rem) */
         max-width: 57.5rem; /* was 47.5rem */
         margin-inline: auto;
         padding-inline: var(--pp-gutter);
     }
-
-    body.pp-fullscreen-editor .pp-app-nav,
-    body.pp-fullscreen-editor .pp-page-header {
-        display: none;
-    }
-
 
     .pp-compose-meta {
         display: flex;
@@ -67,10 +128,6 @@
     }
 
     @media (max-width: 639px) {
-        .pp-page-header:has(.pp-compose-header--bare) {
-            display: none;
-        }
-
         /* Space is short on phones, so letters run to the screen edges.
            Needs a --pp-gutter from the wrapper to cancel out. */
         .pp-letter-bleed {

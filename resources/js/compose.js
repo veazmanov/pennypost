@@ -12,33 +12,20 @@ export default function compose(options) {
         body: letter.body,
         enclosureUrls: letter.enclosures,
         italic: false,
-        fullscreen: false,
         submitting: false,
         bodyProblem: '',
 
         init() {
-            this.$watch('fullscreen', (value) => {
-                document.body.classList.toggle('pp-fullscreen-editor', value);
-            });
-
             editor = letterEditor(this.$refs.body, {
                 value: this.body,
                 maxLength,
                 onInput: (body) => { this.body = body; },
-                onItalicChange: (italic) => {
-                    if (italic === this.italic) return;
-                    this.italic = italic;
-                    // The buttons in the page header live outside this component.
-                    window.dispatchEvent(new CustomEvent('italic-state', { detail: italic }));
-                },
+                onItalicChange: (italic) => { this.italic = italic; },
             });
             // Restoring or discarding a local copy changes the letter from outside.
             this.$watch('body', (body) => { if (body !== editor.value) editor.value = body; });
 
             this.startAutosave();
-            const announce = () => window.dispatchEvent(new CustomEvent('journal-mode', { detail: this.toSelf }));
-            this.$watch('recipientId', announce);
-            this.$nextTick(announce);
 
             this.$watch('recipientId', (id) => { if (id) this.recipientProblem = ''; });
             // The editor stops most typing at the limit, but not italics or phone

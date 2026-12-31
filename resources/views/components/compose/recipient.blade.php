@@ -2,12 +2,13 @@
     <div class="inline-flex items-baseline max-w-full">
         <label for="recipient_name" class="pp-serif shrink-0 italic pp-letter-text mr-3">{{ __('To') }}</label>
         {{-- The hidden copy of the name sizes the grid cell, so the input grows with what's typed. --}}
-        <span class="inline-grid min-w-0">
+        {{-- The negative margin offsets the room kept for the cursor, so "To" and the name stay centred. --}}
+        <span class="inline-grid min-w-0 -mr-2">
             <span aria-hidden="true"
-                class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] invisible whitespace-pre min-w-56 pr-[1ch]"
+                class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] invisible whitespace-pre pr-[1ch]" :class="query || 'min-w-56'"
                 x-text="query || ' '"></span>
             {{-- Enter here must never submit: the form's default intent is a draft, so it would quietly save an unaddressed one. --}}
-            <input id="recipient_name" placeholder=" " name="recipient_name" type="text" autocomplete="off"
+            <input id="recipient_name" placeholder=" " name="recipient_name" type="text" size="1" autocomplete="off"
                 class="pp-input-line pp-input-line--flush pp-serif uppercase [grid-area:1/1] min-w-0"
                 x-ref="recipient" :value="query" @input="query = $event.target.value; search()"
                 role="combobox" aria-autocomplete="list" aria-controls="recipient-options"
@@ -20,19 +21,17 @@
     <input type="hidden" name="recipient_id" x-model="recipientId">
 
     <ul id="recipient-options" role="listbox" x-show="open" x-cloak
-        class="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto bg-[var(--paper-card)] border border-[var(--line)] shadow-lg">
+        class="absolute z-10 mt-1 left-1/2 -translate-x-1/2 w-max min-w-full sm:min-w-80 max-w-[calc(100vw-2rem)] max-h-60 overflow-y-auto bg-[var(--paper-card)] border border-[var(--line)] shadow-lg">
         <template x-for="(user, index) in results" :key="user.id">
             <li role="option" :id="'recipient-' + index" :aria-selected="active === index"
                 @mousedown.prevent @click="select(user)" :class="active === index && 'underline font-bold'"
                 class="px-4 py-3 break-words hover:underline cursor-pointer">
                 <span x-text="user.name"></span>
-                <span class="text-sm" x-text="user.username ? '@' + user.username : '#' + user.id"></span>
+                <span class="text-sm"><span class="opacity-40" x-text="user.username ? '@' : '#'"></span><span x-text="user.username || user.id"></span></span>
             </li>
         </template>
     </ul>
     <p class="text-sm" role="status" x-text="searchStatus"></p>
-    <p class="text-sm text-center break-all" x-show="recipientId && !open" x-cloak
-        x-text="username ? '@' + username : '#' + recipientId"></p>
 
     <p x-show="recipientProblem" x-cloak x-text="recipientProblem" role="alert"
         class="mt-2 text-sm text-[var(--error-red)]"></p>

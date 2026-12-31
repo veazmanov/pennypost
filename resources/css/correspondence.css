@@ -57,17 +57,4 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-
-/* Bleeds to the screen edges through .pp-content-wrap's gutter. */
-.pp-compose-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    display: flex;
-    gap: 12px;
-    margin: 24px calc(-1 * var(--pp-gutter)) 0;
-    padding: 12px var(--pp-gutter) calc(12px + env(safe-area-inset-bottom));
-    background: var(--paper);
-    border-top: 1px solid var(--line);
-}
 }

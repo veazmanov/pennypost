@@ -1,28 +1,4 @@
 <x-app-layout script="resources/js/write.js">
-    <x-slot name="header">
-        {{-- With no back link there's nothing left in here on phones, so the header hides itself there. --}}
-        <div @class(['pp-compose-header', 'pp-compose-header--bare' => ! $backTo])
-            style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;">
-            <div>
-                @if ($backTo)
-                    <a href="{{ route('correspondence.show', $backTo) }}" class="pp-mono text-xs block pp-quiet-link">
-                        ← {{ __('Back') }}
-                    </a>
-                @endif
-            </div>
-
-            {{-- On phones these move to the sticky bar at the foot of the letter. --}}
-            <div class="hidden sm:flex items-center gap-3" x-data="{ submitting: false, toSelf: false, italic: false }" @italic-state.window="italic = $event.detail" @journal-mode.window="toSelf = $event.detail"
-                x-on:letter-submitting.window="submitting = true">
-                <button type="button" @click="$dispatch('toggle-fullscreen')" class="pp-btn pp-btn-ghost"
-                    :disabled="submitting">
-                    {{ __('Full screen') }}
-                </button>
-                <x-compose.actions header />
-            </div>
-        </div>
-    </x-slot>
-
     <div class="py-6 sm:py-12">
         @php
             $journalEnabled = auth()->user()->can('journal');
@@ -39,6 +15,7 @@
                     'updatedAt' => $letter->updated_at?->getTimestampMs(),
                 ],
                 'maxLength' => config('pennypost.max_letter_length'),
+                'justSaved' => session('status') === 'draft-saved',
                 'hasOldInput' => session()->hasOldInput(),
                 'storageKeyPrefix' => 'pp-letter:'.auth()->id().':',
                 'urls' => [
@@ -58,18 +35,13 @@
                 ],
             ];
         @endphp
-        <div class="pp-content-wrap" x-data="compose(@js($compose))"
-            x-on:toggle-fullscreen.window="fullscreen = !fullscreen"
-            x-on:toggle-italic.window="toggleItalic()"
-            x-on:save-draft.window="submitLetter('draft')"
-            x-on:request-send.window="requestSend()"
-            x-on:keydown.escape.window="if (fullscreen && !$refs.confirmSend.open) fullscreen = false">
+        <div class="pp-content-wrap" x-data="compose(@js($compose))">
 
-            <div x-show="fullscreen" x-cloak class="mb-6">
-                <button type="button" @click="fullscreen = false" class="pp-mono text-xs pp-text-action">
-                    {{ __('← Exit full screen') }}
-                </button>
-            </div>
+            @if ($backTo)
+                <a href="{{ route('correspondence.show', $backTo) }}" class="pp-mono text-xs pp-quiet-link block w-fit mb-4">
+                    ← {{ __('Back') }}
+                </a>
+            @endif
 
             @if (session('status') === 'send-failed' || $errors->has('session'))
                 <div class="pp-banner mb-4" role="alert"
@@ -93,11 +65,9 @@
                 </button>
             </div>
 
-            @if (session('status') === 'draft-saved')
-                <div class="pp-stamp-badge text-sm mb-4">{{ __('Draft saved.') }}</div>
-            @endif
-
-            <div class="pp-letter-plain pp-letter-bleed px-4 py-6 sm:p-12" :class="{ 'pp-editor-fullscreen': fullscreen }">
+            <div class="relative">
+            <div class="pp-compose-side pp-compose-side--left"><div><x-compose.tools /><x-compose.status class="w-0 min-w-full" /></div></div>
+            <div class="pp-letter-plain pp-letter-bleed px-4 py-6 sm:p-12">
                 <form id="letter-form" method="POST" x-ref="form"
                     action="{{ $letter->exists ? route('messages.update', $letter) : route('messages.store') }}"
                     :action="formAction" @submit="onSubmit($event)">
@@ -106,8 +76,10 @@
                     {{-- Bound rather than @method, because an autosave can turn a new letter into a draft. --}}
                     <input type="hidden" name="_method" value="PUT" :disabled="!draftId" @disabled(! $letter->exists)>
 
-                    <div class="text-right">
-                        <p class="pp-serif pp-muted">
+                    <div class="flex items-baseline justify-between gap-4 px-0.5">
+                        {{-- Names aren't unique, so this says which person was picked. --}}
+                        <p class="pp-serif break-all" x-show="recipientId" x-cloak><span class="opacity-40" x-text="username ? '@' : '#'"></span><span x-text="username || recipientId"></span></p>
+                        <p class="pp-serif pp-muted ml-auto shrink-0">
                             {{ now()->format('j F Y') }}
                         </p>
                     </div>
@@ -134,6 +106,8 @@
                     </div>
                 </form>
             </div>
+            <div class="pp-compose-side pp-compose-side--right"><div><x-compose.send /></div></div>
+            </div>
 
             <div class="pp-compose-meta">
                 @can('journal')
@@ -146,21 +120,15 @@
                     {{-- Formatted in the browser so it shows in the writer's own time zone. --}}
                     <x-delivery-preview :next-batch="$nextBatch" />
                 </div>
-                <p class="pp-mono text-xs" style="margin: 0;" role="status" x-text="saveStatus()"
-                    :style="{ color: saveState === 'failed' ? 'var(--error-red)' : 'var(--ink-soft)' }"></p>
             </div>
 
             <x-compose.enclosures />
 
-            <div x-show="fullscreen" x-cloak class="hidden sm:flex justify-end gap-3 mt-6 pt-6"
-                style="border-top: 1px solid var(--line);">
-
-                <x-compose.actions />
-            </div>
-
-            {{-- Phones only: stays at the bottom of the screen while the letter scrolls under it. --}}
-            <div class="pp-compose-actions sm:hidden">
-                <x-compose.actions mobile />
+            {{-- Where there's no room beside the letter, the tools stay at the bottom of the screen. --}}
+            <div class="pp-compose-bar">
+                <x-compose.status class="basis-full min-h-4" />
+                <x-compose.tools />
+                <x-compose.send class="flex-1" />
             </div>
             <x-compose.confirmation :next-batch="$nextBatch" />
 
