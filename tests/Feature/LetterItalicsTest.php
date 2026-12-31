@@ -31,6 +31,10 @@ test('a letter as long as allowed still renders', function () {
         ->and((string) LetterText::html("*$text"))->toStartWith('*a');
 });
 
+test('text too long for the pattern shows without italics rather than not at all', function () {
+    expect((string) LetterText::html(str_repeat('<\*', 2_000_000)))->toStartWith('&lt;*&lt;*');
+});
+
 test('italics show in letters, draft previews and downloads', function () {
     $user = User::factory()->create();
     $friend = User::factory()->create();

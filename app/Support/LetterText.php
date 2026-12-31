@@ -27,7 +27,7 @@ class LetterText
             self::MARKUP,
             fn ($match) => isset($match[2]) ? '<em>'.self::unescape($match[2]).'</em>' : $match[1],
             e((string) $body),
-        ));
+        ) ?? e(self::plain($body))); // too long for the pattern: better plain than blank
     }
 
     /** For reading outside the app: italics keep their asterisks, escapes are undone. */

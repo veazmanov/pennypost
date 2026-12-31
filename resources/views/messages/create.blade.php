@@ -54,6 +54,7 @@
                     'recipientNotFound' => __("We couldn't find that person — pick them from the suggestions before sending."),
                     'recipientMissing' => __('Who is this letter to? Type their name and pick them from the suggestions.'),
                     'bodyEmpty' => __('Your letter is empty — write something before sealing it.'),
+                    'bodyTooLong' => \App\Support\LetterRules::messages()['body.max'],
                 ],
             ];
         @endphp

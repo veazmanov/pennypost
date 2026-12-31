@@ -41,7 +41,12 @@ export default function compose(options) {
             this.$nextTick(announce);
 
             this.$watch('recipientId', (id) => { if (id) this.recipientProblem = ''; });
-            this.$watch('body', (body) => { if (body.trim()) this.bodyProblem = ''; });
+            // The editor stops most typing at the limit, but not italics or phone
+            // keyboards. Counted in whole characters, as the server does.
+            this.$watch('body', (body) => {
+                const tooLong = body.length > maxLength && [...body].length > maxLength;
+                this.bodyProblem = tooLong ? messages.bodyTooLong : '';
+            });
         },
 
         toggleItalic() { editor.toggleItalic(); },

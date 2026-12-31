@@ -38,6 +38,25 @@ composer test
 php artisan serve
 ```
 
+## How letters are stored
+
+Letters, drafts and journal notes are plain text in `messages.body`, with one
+piece of markup:
+
+- `*text*` is italic. A pair of asterisks has to be on the same line.
+- `\*` and `\\` are an asterisk and a backslash the writer typed.
+- Anything else, such as an asterisk with no partner, is shown as it is.
+
+Writers never see the markup. `resources/js/editor.js` turns it into italics and
+back, and `app/Support/LetterText.php` does the same on the server:
+
+- `LetterText::html()` for pages and PDFs. It escapes HTML, so print it with `{{ }}`.
+- `LetterText::plain()` for text downloads and the account export.
+- `LetterText::escape()` for putting ordinary text into a letter from code.
+
+Never print `body` directly, or readers will see the backslashes. If you change the
+format, change both files.
+
 ## Performance budget
 
 Run `npm run build` to build and check assets, or `npm run budget` to check the
