@@ -77,21 +77,21 @@
 
         <x-input-error :messages="$errors->all()" />
         <article class="pp-paper-card pp-journal-paper p-6 sm:p-8"
-            x-data="journalNote(@js(route('journal.store')), @js($entry ? route('journal.update', $entry) : null), @js($entry?->journalVersion()), @js($date))"
+            x-data="journalNote(@js(route('journal.store')), @js($entry ? route('journal.update', $entry) : null), @js($entry?->journalVersion()), @js($date), @js($entry?->body ?? ''))"
             @click.window="followLink($event)"
             @beforeunload.window="warnIfUnsaved($event)" @visibilitychange.document="if (document.hidden) save()">
             <noscript>Enable JavaScript to save journal entries.</noscript>
-            <label for="journal-body" class="sr-only">Journal note</label>
-            <textarea id="journal-body" x-ref="body" rows="10" readonly :readonly="false" @input="changed()" @blur="save()"
-                class="pp-textarea-plain pp-serif text-xl leading-relaxed"
-                style="min-height:16rem;resize:vertical;overflow:auto;field-sizing:content"
-                placeholder="What’s on your mind?">
-{{ $entry?->body }}</textarea>
+            <span id="journal-label" class="sr-only">Journal note</span>
+            <div x-ref="body" role="textbox" aria-multiline="true" aria-labelledby="journal-label" @blur="save()"
+                data-placeholder="What’s on your mind?" aria-placeholder="What’s on your mind?"
+                class="pp-letter-editor pp-serif text-xl leading-relaxed"
+                style="min-height:16rem">{{ \App\Support\LetterText::html($entry?->body) }}</div>
             @foreach ($entry->enclosures ?? [] as $url)
                 <a class="pp-link block break-all" href="{{ $url }}" rel="noreferrer">{{ $url }}</a>
             @endforeach
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <p class="pp-mono text-xs" role="status" x-text="status" :style="{color: failed ? 'var(--error-red)' : 'var(--ink-soft)'}"></p>
+                <x-italic-button @click="toggleItalic()" />
                 <button class="pp-link" x-cloak x-show="failed" @click="save()">Retry save</button>
                 <form method="post" x-cloak x-show="url" :action="url" @submit="confirmDelete($event)">
                     @csrf @method('DELETE')

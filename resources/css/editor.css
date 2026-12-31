@@ -12,26 +12,36 @@
         background: var(--paper-card);
     }
 
-    .pp-textarea-plain {
+    .pp-letter-editor {
         width: 100%;
-        background: transparent;
-        border: none;
-        border-radius: 0;
         padding: 0 2px;
-        resize: none;
-        overflow: hidden; /* compose.js grows it to fit, so it never scrolls */
         min-height: 60vh;
         color: var(--ink);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 
-    .pp-textarea-plain::placeholder {
+    /* Text dragged around inside a letter can bring its old styling along. */
+    .pp-letter-editor * {
+        font-family: inherit !important;
+        font-size: inherit !important;
+        font-weight: inherit !important;
+        line-height: inherit !important;
+        color: inherit !important;
+        background: none !important;
+    }
+
+    .pp-letter-editor.is-empty::before {
+        content: attr(data-placeholder);
+        float: left;
+        height: 0;
         color: var(--ink-soft);
-        opacity: 1;
+        pointer-events: none;
     }
 
-    .pp-textarea-plain:focus {
-        outline: none;
-        box-shadow: none;
+    .pp-btn[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--paper);
     }
 
     .pp-content-wrap {

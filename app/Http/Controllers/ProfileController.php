@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\SendAccountDeletionLink;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
+use App\Support\LetterText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,7 +82,7 @@ public function confirmDestroy(Request $request, User $user, AnonymizeUser $anon
 $sent = $user->sentMessages()->whereNull('journal_date')->with('recipient')->orderBy('created_at')->get()
     ->map(fn ($m) => [
         'to' => $m->recipient->name ?? __('Deleted Account'),
-        'body' => $m->body,
+        'body' => LetterText::plain($m->body),
         'enclosures' => $m->enclosures ?? [],
         'is_draft' => $m->is_draft,
         'scheduled_for' => $m->scheduled_for?->toIso8601String(),
@@ -92,7 +93,7 @@ $sent = $user->sentMessages()->whereNull('journal_date')->with('recipient')->ord
 $received = $user->receivedMessages()->whereNull('journal_date')->delivered()->with('sender')->orderBy('delivered_at')->get()
     ->map(fn ($m) => [
         'from' => $m->sender->name ?? __('Deleted Account'),
-        'body' => $m->body,
+        'body' => LetterText::plain($m->body),
         'enclosures' => $m->enclosures ?? [],
         'delivered_at' => $m->delivered_at?->toIso8601String(),
     ]);
@@ -105,7 +106,8 @@ $received = $user->receivedMessages()->whereNull('journal_date')->delivered()->w
                 'member_since' => $user->created_at->toIso8601String(),
             ],
             'journal_titles' => \Illuminate\Support\Facades\DB::table('journal_days')->where('user_id', $user->id)->get(['day', 'title']),
-            'journal' => $user->journalEntries()->with('marks.friend:id,name')->oldest('id')->get(),
+            'journal' => $user->journalEntries()->with('marks.friend:id,name')->oldest('id')->get()
+                ->each(fn ($note) => $note->body = LetterText::plain($note->body)),
             'sent_and_draft_letters' => $sent,
             'received_letters' => $received,
         ];

@@ -25,7 +25,7 @@
                         </span>
                     </div>
                     <p class="mt-2 text-base break-words line-clamp-2 pp-muted">
-                        {{ $draft->body !== '' ? $draft->body : __('(empty letter)') }}
+                        {{ $draft->body !== '' ? \App\Support\LetterText::html($draft->body) : __('(empty letter)') }}
                     </p>
 
                     <div class="mt-3 flex items-center justify-between">

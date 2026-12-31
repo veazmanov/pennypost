@@ -65,7 +65,7 @@
                             <p class="pp-mono text-xs pp-muted">
                                 {{ __('Draft') }} · {{ $draft->updated_at->diffForHumans() }}
                             </p>
-                            <p class="pp-serif text-xl break-words line-clamp-3 my-2">{{ $draft->body !== '' ? $draft->body : __('Empty draft') }}</p>
+                            <p class="pp-serif text-xl break-words line-clamp-3 my-2">{{ $draft->body !== '' ? \App\Support\LetterText::html($draft->body) : __('Empty draft') }}</p>
                             <span class="pp-link text-sm">{{ __('Continue writing') }} →</span>
                         </a>
                     @endforeach
@@ -93,7 +93,7 @@
                                     </span>
                                 </p>
 
-                                <p class="mt-8 whitespace-pre-wrap pp-serif pp-letter-text">{{ $letter->body }}</p>
+                                <p class="mt-8 whitespace-pre-wrap pp-serif pp-letter-text">{{ \App\Support\LetterText::html($letter->body) }}</p>
 
                                 <p class="mt-8 text-right pp-serif pp-letter-text">
                                     [{{ $letter->sender_id === auth()->id() ? auth()->user()->name : $person->name }}]

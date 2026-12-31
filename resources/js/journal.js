@@ -1,11 +1,21 @@
-export function journalNote(createUrl, url, version, day) {
+import { letterEditor } from './editor';
+
+export function journalNote(createUrl, url, version, day, body) {
     let pending;
+    let editor;
     return {
         url, version, saving: false, failed: false, timer: null,
         saved: '', status: 'Private · Saves automatically',
+        italic: false,
         init() {
-            this.saved = this.$refs.body.value;
+            editor = letterEditor(this.$refs.body, {
+                value: body,
+                onInput: () => this.changed(),
+                onItalicChange: (italic) => { this.italic = italic; },
+            });
+            this.saved = editor.value;
         },
+        toggleItalic() { editor.toggleItalic(); },
         changed() {
             clearTimeout(this.timer);
             this.status = 'Unsaved changes';
@@ -19,7 +29,7 @@ export function journalNote(createUrl, url, version, day) {
             return pending;
         },
         async persist() {
-            const body = this.$refs.body.value;
+            const body = editor.value;
             if (body === this.saved) {
                 this.failed = false;
                 this.status = this.url ? 'Saved' : 'Private · Saves automatically';
@@ -63,19 +73,19 @@ export function journalNote(createUrl, url, version, day) {
                 clearTimeout(timeout);
                 this.saving = false;
             }
-            if (!this.failed && this.$refs.body.value !== body) await this.persist();
+            if (!this.failed && editor.value !== body) await this.persist();
         },
         async followLink(event) {
             if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const link = event.target.closest('a[href]');
             if (!link || link.target || link.origin !== location.origin) return;
-            if (!this.saving && this.saved === this.$refs.body.value) return;
+            if (!this.saving && this.saved === editor.value) return;
             event.preventDefault();
             await this.save();
-            if (this.saved === this.$refs.body.value) location.assign(link.href);
+            if (this.saved === editor.value) location.assign(link.href);
         },
         warnIfUnsaved(event) {
-            if (this.saving || this.saved !== this.$refs.body.value) {
+            if (this.saving || this.saved !== editor.value) {
                 event.preventDefault();
                 event.returnValue = '';
             }
@@ -86,7 +96,7 @@ export function journalNote(createUrl, url, version, day) {
                 return;
             }
             clearTimeout(this.timer);
-            this.saved = this.$refs.body.value;
+            this.saved = editor.value;
         },
     };
 }
