@@ -27,6 +27,15 @@ class Message extends Model
         'sent_at',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (Message $message) {
+            if ($message->recipient_id !== null && $message->circular_id !== null) {
+                throw new LogicException('A letter goes to a person or a circular, never both.');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -47,6 +56,7 @@ class Message extends Model
     public function saveJournalEntry(User $author, string $date): void
     {
         $this->sender_id = $this->recipient_id = $author->id;
+        $this->circular_id = null;
         $this->journal_date = $date;
         $this->is_draft = false;
         $this->sent_at ??= now();

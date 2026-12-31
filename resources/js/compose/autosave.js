@@ -23,7 +23,7 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
             this.restoreLocal();
             this.clearBlockedRecipient();
 
-            ['body', 'query', 'recipientId', 'enclosureUrls'].forEach((field) => {
+            ['body', 'query', 'recipientId', 'circularId', 'enclosureUrls'].forEach((field) => {
                 this.$watch(field, () => {
                     this.lastChangeAt = Date.now();
                     clearTimeout(this.localTimer);
@@ -62,6 +62,7 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
                 query: this.query,
                 username: this.username,
                 recipientId: this.recipientId,
+                circularId: this.circularId,
                 enclosureUrls: [...this.enclosureUrls],
             };
         },
@@ -70,6 +71,7 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
             return {
                 body: this.body,
                 recipient_id: this.recipientId || null,
+                circular_id: this.circularId || null,
                 recipient_name: this.query,
                 enclosures: [...this.enclosureUrls],
             };
@@ -197,7 +199,8 @@ export function autosave({ letter, hasOldInput, storageKeyPrefix, urls, messages
             this.body = stored.body;
             this.username = stored.username ?? null;
             this.query = stored.query ?? this.query;
-            this.recipientId = stored.recipientId ?? this.recipientId;
+            this.circularId = stored.circularId ?? '';
+            this.recipientId = this.circularId ? '' : stored.recipientId ?? this.recipientId;
             this.enclosureUrls = Array.isArray(stored.enclosureUrls) ? stored.enclosureUrls : this.enclosureUrls;
             this.restoredLocally = true;
         },

@@ -40,7 +40,9 @@ export default function compose(options) {
             this.$watch('recipientId', announce);
             this.$nextTick(announce);
 
-            this.$watch('recipientId', (id) => { if (id) this.recipientProblem = ''; });
+            ['recipientId', 'circularId'].forEach((field) => {
+                this.$watch(field, (id) => { if (id) this.recipientProblem = ''; });
+            });
             // The editor stops most typing at the limit, but not italics or phone
             // keyboards. Counted in whole characters, as the server does.
             this.$watch('body', (body) => {
@@ -57,12 +59,12 @@ export default function compose(options) {
         },
 
         requestSend() {
-            if (!this.recipientId) this.selectExactMatch();
+            if (!this.hasRecipient()) this.selectExactMatch();
 
             this.recipientProblem = '';
             this.bodyProblem = '';
 
-            if (!this.recipientId) {
+            if (!this.hasRecipient()) {
                 this.recipientProblem = this.query.trim() ? messages.recipientNotFound : messages.recipientMissing;
                 this.$refs.recipient.focus();
                 return;

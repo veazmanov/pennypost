@@ -22,6 +22,15 @@ class UserSearchController extends Controller
             ->limit(10)
             ->get(['id', 'name', 'username']);
 
-        return response()->json($users);
+        $circulars = $request->user()->circulars()
+            ->when($query !== '', fn ($builder) => $builder->where('name', 'like', "%{$query}%"))
+            ->orderByRaw('CASE WHEN LOWER(TRIM(name)) = ? THEN 0 ELSE 1 END', [mb_strtolower($query)])
+            ->orderBy('name')
+            ->orderBy('circulars.id')
+            ->limit(5)
+            ->get(['circulars.id', 'name'])
+            ->map(fn ($circular) => ['id' => $circular->id, 'name' => $circular->name, 'circular' => true]);
+
+        return response()->json([...$circulars, ...$users]);
     }
 }

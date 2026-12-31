@@ -5,7 +5,10 @@
             {{ __('Seal this letter?') }}
         </h2>
         <p class="my-3 break-words" style="color: var(--ink)">To <strong x-text="query"></strong>
-            <span x-text="username ? '@' + username : '#' + recipientId"></span>
+            <span x-text="recipientDetail()"></span>
+        </p>
+        <p x-show="circularId" class="mb-3 text-sm pp-ink">
+            {{ __('Every member will get this letter, and anyone added later can read it too.') }}
         </p>
         <x-delivery-preview :next-batch="$nextBatch" />
         <p class="mt-3 text-sm pp-muted">

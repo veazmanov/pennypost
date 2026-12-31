@@ -1,7 +1,9 @@
 export function recipient({ letter, urls }) {
     return {
         query: letter.recipientName,
+        // One of these is set, never both.
         recipientId: letter.recipientId,
+        circularId: letter.circularId,
         results: [],
         active: -1,
         searchVersion: 0,
@@ -18,6 +20,14 @@ export function recipient({ letter, urls }) {
             }
         },
 
+        hasRecipient() { return Boolean(this.recipientId || this.circularId); },
+
+        // Names aren't unique, so this says which person, or that it's a group.
+        recipientDetail() {
+            if (this.circularId) return '(circular)';
+            return this.username ? '@' + this.username : '#' + this.recipientId;
+        },
+
         dismissSearch() {
             this.searchVersion++;
             this.open = false;
@@ -29,7 +39,7 @@ export function recipient({ letter, urls }) {
             this.dismissSearch();
             const version = this.searchVersion;
             this.results = [];
-            this.recipientId = '';
+            this.recipientId = this.circularId = '';
             this.username = null;
             this.recipientProblem = '';
             const query = this.query.trim();
@@ -60,16 +70,18 @@ export function recipient({ letter, urls }) {
         selectExactMatch() {
             const typed = this.query.trim().toLowerCase();
             const exact = this.results.filter((user) => user.name.trim().toLowerCase() === typed);
-            if (exact.length === 1 && !this.recipientId) {
-                this.username = exact[0].username;
-                this.recipientId = exact[0].id;
-            }
+            if (exact.length === 1 && !this.hasRecipient()) this.address(exact[0]);
+        },
+
+        address({ id, username, circular }) {
+            this.username = username ?? null;
+            this.recipientId = circular ? '' : id;
+            this.circularId = circular ? id : '';
         },
 
         select(user) {
             this.dismissSearch();
-            this.username = user.username;
-            this.recipientId = user.id;
+            this.address(user);
             this.query = user.name;
             this.open = false;
             this.results = [];

@@ -1,11 +1,11 @@
 <x-app-layout script="resources/js/write.js">
     <x-slot name="header">
         {{-- With no back link there's nothing left in here on phones, so the header hides itself there. --}}
-        <div @class(['pp-compose-header', 'pp-compose-header--bare' => ! $backTo])
+        <div @class(['pp-compose-header', 'pp-compose-header--bare' => ! $backUrl])
             style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;">
             <div>
-                @if ($backTo)
-                    <a href="{{ route('correspondence.show', $backTo) }}" class="pp-mono text-xs block pp-quiet-link">
+                @if ($backUrl)
+                    <a href="{{ $backUrl }}" class="pp-mono text-xs block pp-quiet-link">
                         ← {{ __('Back') }}
                     </a>
                 @endif
@@ -32,9 +32,10 @@
                     'authorId' => $journalEnabled ? auth()->id() : null,
                     'id' => $letter->id,
                     'body' => old('body', $letter->body ?? ''),
-                    'recipientId' => old('recipient_id', $letter->recipient_id ?? $backTo?->id ?? ''),
-                    'username' => $backTo?->username,
-                    'recipientName' => old('recipient_name', $backTo?->name ?? ''),
+                    'recipientId' => old('recipient_id', $letter->recipient_id ?? $person?->id ?? ''),
+                    'circularId' => old('circular_id', $circular?->id ?? ''),
+                    'username' => $person?->username,
+                    'recipientName' => old('recipient_name', $circular?->name ?? $person?->name ?? ''),
                     'enclosures' => old('enclosures', $letter->enclosures ?? []),
                     'updatedAt' => $letter->updated_at?->getTimestampMs(),
                 ],
@@ -51,7 +52,7 @@
                     'saving' => __('Saving…'),
                     'saveFailed' => __("Couldn't save to the server — kept in this browser for now. Still trying."),
                     'savedAt' => __('Draft saved at :time'),
-                    'recipientNotFound' => __("We couldn't find that person — pick them from the suggestions before sending."),
+                    'recipientNotFound' => __("We couldn't find that person or circular — pick them from the suggestions before sending."),
                     'recipientMissing' => __('Who is this letter to? Type their name and pick them from the suggestions.'),
                     'bodyEmpty' => __('Your letter is empty — write something before sealing it.'),
                     'bodyTooLong' => \App\Support\LetterRules::messages()['body.max'],
@@ -112,7 +113,7 @@
                         </p>
                     </div>
 
-                    <x-compose.recipient />
+                    <x-compose.recipient :left-circular="$leftCircular" />
 
                     <div class="mt-8">
                         <span id="body-label" class="sr-only">{{ __('Your letter') }}</span>

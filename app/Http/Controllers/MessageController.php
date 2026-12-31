@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\SaveDraft;
 use App\Actions\SealLetter;
+use App\Models\Circular;
 use App\Models\Message;
 use App\Models\User;
 use App\Support\LetterExport;
@@ -30,7 +31,7 @@ class MessageController extends Controller
         $drafts = $request->user()
             ->sentMessages()
             ->drafts()
-            ->with('recipient')
+            ->with(['recipient', 'circular'])
             ->latest('updated_at')
             ->paginate(config('pennypost.drafts_per_page'));
 
@@ -39,21 +40,38 @@ class MessageController extends Controller
 
     public function create(Request $request): View
     {
-        return view('messages.create', [
-            'letter' => new Message,
-            'nextBatch' => Message::nextBatchFor(),
-            'backTo' => $request->filled('to_id') ? User::find($request->integer('to_id')) : null,
-        ]);
+        return $this->compose(
+            new Message,
+            $request->filled('to_id') ? User::find($request->integer('to_id')) : null,
+            $request->filled('circular') ? $request->user()->circulars()->find($request->integer('circular')) : null,
+        );
     }
 
-    public function edit(Message $message): View
+    public function edit(Request $request, Message $message): View
     {
         Gate::authorize('update', $message);
 
+        return $this->compose(
+            $message,
+            $message->recipient,
+            $message->circular_id ? $request->user()->circulars()->find($message->circular_id) : null,
+        );
+    }
+
+    private function compose(Message $letter, ?User $person, ?Circular $circular): View
+    {
         return view('messages.create', [
-            'letter' => $message,
+            'letter' => $letter,
             'nextBatch' => Message::nextBatchFor(),
-            'backTo' => $message->recipient,
+            'person' => $circular ? null : $person,
+            'circular' => $circular,
+            'backUrl' => match (true) {
+                $circular !== null => route('circulars.show', $circular),
+                $person !== null => route('correspondence.show', $person),
+                default => null,
+            },
+            // A draft to a circular its writer has since left.
+            'leftCircular' => $circular ? null : $letter->circular,
         ]);
     }
 
@@ -126,13 +144,19 @@ class MessageController extends Controller
         // Someone who typed a name but never clicked a suggestion still
         // meant that person — as long as the name is unambiguous.
         $typedName = trim((string) $request->input('recipient_name', ''));
-        $recipient = LetterRecipient::resolve($request->user(), $request->input('recipient_id'), $typedName);
-        $request->merge(['recipient_id' => $recipient->id]);
+        $recipient = LetterRecipient::resolve($request->user(), $request->input('recipient_id'), $request->input('circular_id'), $typedName);
+        $request->merge(['recipient_id' => $recipient->id, 'circular_id' => $recipient->circularId]);
+        if ($recipient->circularRefused) {
+            // Left in the form, the circular's name could match a person on the next save.
+            $request->merge(['recipient_name' => '']);
+        }
         $selfBlocked = $recipient->blockedSelf();
         $selfWarning = __('Enable your private journal in Preferences to write to yourself.');
-        $missingRecipient = $typedName !== ''
-            ? __("We couldn't find ':name' — pick them from the suggestions.", ['name' => $typedName])
-            : __($notPennyPostMember);
+        $missingRecipient = match (true) {
+            $recipient->circularRefused => __("You're not in that circular, so the letter needs a new recipient."),
+            $typedName !== '' => __("We couldn't find ':name' — pick them from the suggestions.", ['name' => $typedName]),
+            default => __($notPennyPostMember),
+        };
 
         if (! $wantsToSend) {
             $validated = $request->validate([
@@ -141,16 +165,16 @@ class MessageController extends Controller
             ], LetterRules::messages());
 
             $recipientId = $recipient->idForDraft();
-            ($this->saveDraft)($message, $userId, $recipientId, $validated['body'] ?? '', $validated['enclosures'] ?? []);
+            ($this->saveDraft)($message, $userId, $recipientId, $recipient->circularId, $validated['body'] ?? '', $validated['enclosures'] ?? []);
 
             $redirect = redirect()
                 ->route('messages.edit', $message)
                 ->with('status', 'draft-saved')
                 ->with('clearLocalDraft', $this->localDraftKeys($message, $wasNew));
 
-            $askedFor = $request->filled('recipient_id') || $typedName !== '';
-            if ($recipientId === null && $askedFor) {
-                $redirect->withInput(['recipient_name' => $typedName])
+            $askedFor = $request->filled('recipient_id') || $typedName !== '' || $recipient->circularRefused;
+            if ($recipientId === null && $recipient->circularId === null && $askedFor) {
+                $redirect->withInput(['recipient_name' => $recipient->circularRefused ? '' : $typedName])
                     ->with('recipientWarning', $selfBlocked ? $selfWarning : $missingRecipient);
             }
 
@@ -158,7 +182,8 @@ class MessageController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'recipient_id' => [
+            // The circular, if there is one, was checked against the sender's own above.
+            'recipient_id' => $recipient->circularId !== null ? ['nullable'] : [
                 'required',
                 'integer',
                 Rule::exists('users', 'id')->whereNull('deleted_at'),
@@ -183,6 +208,7 @@ class MessageController extends Controller
                 $message,
                 $userId,
                 $recipientId,
+                $recipient->circularId,
                 is_string($body) ? $body : '',
                 LetterRules::recoverEnclosures($request->input('enclosures', [])),
             );
@@ -197,15 +223,17 @@ class MessageController extends Controller
 
         $validated = $validator->validated();
 
-        ($this->sealLetter)($request->user(), $message, $validated);
+        ($this->sealLetter)($request->user(), $message, $validated, $recipient->circularId);
 
-        if ((int) $validated['recipient_id'] === $userId) {
+        if ($recipient->circularId === null && (int) $validated['recipient_id'] === $userId) {
             return to_route('journal.index')
                 ->with('clearLocalDraft', $this->localDraftKeys($message, $wasNew));
         }
 
         return redirect()
-            ->route('correspondence.show', $message->recipient)
+            ->to($recipient->circularId !== null
+                ? route('circulars.show', $recipient->circularId)
+                : route('correspondence.show', $message->recipient))
             ->with('status', 'message-sent')
             ->with('clearLocalDraft', $this->localDraftKeys($message, $wasNew))
             ->with('deliveryDayName', $message->scheduled_for->format('l'))
@@ -236,6 +264,7 @@ class MessageController extends Controller
         $recipient = LetterRecipient::resolve(
             $request->user(),
             $request->input('recipient_id'),
+            $request->input('circular_id'),
             trim($validated['recipient_name'] ?? ''),
         );
 
@@ -243,6 +272,7 @@ class MessageController extends Controller
             $message,
             $userId,
             $recipient->idForDraft(),
+            $recipient->circularId,
             $body,
             LetterRules::recoverEnclosures($validated['enclosures'] ?? []),
         );

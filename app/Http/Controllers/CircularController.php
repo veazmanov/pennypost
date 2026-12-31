@@ -57,6 +57,9 @@ class CircularController extends Controller
             'members' => $circular->members()->orderBy('name')->get(),
             'letters' => $letters,
             'lastReadAt' => $lastReadAt,
+            'drafts' => $letters->onFirstPage()
+                ? $user->sentMessages()->drafts()->where('circular_id', $circular->id)->latest('updated_at')->get()
+                : collect(),
         ]);
     }
 

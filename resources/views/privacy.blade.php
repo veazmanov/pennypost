@@ -40,7 +40,7 @@
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Letters and drafts') }}</h3>
                         <p class="pp-stamp-body">
-                            {{ __('The content of letters you send and receive, and any drafts you\'ve started. Your journal pages and titles are stored with your account. Only you can see your drafts and journal. Sent letters are visible to you and the person you wrote to.') }}
+                            {{ __('The content of letters you send and receive, and any drafts you\'ve started. Your journal pages and titles are stored with your account. Only you can see your drafts and journal. Sent letters are visible to you and the person you wrote to. Letters to a circular are visible to all its members, including anyone added later.') }}
                         </p>
                     </div>
                     <div>

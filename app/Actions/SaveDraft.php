@@ -6,11 +6,12 @@ use App\Models\Message;
 
 class SaveDraft
 {
-    public function __invoke(Message $message, int $userId, ?int $recipientId, string $body, array $enclosures): void
+    public function __invoke(Message $message, int $userId, ?int $recipientId, ?int $circularId, string $body, array $enclosures): void
     {
         $message->sender_id = $userId;
         $message->fill([
             'recipient_id' => $recipientId,
+            'circular_id' => $circularId,
             'body' => $body,
             'enclosures' => ! empty($enclosures) ? $enclosures : null,
             'is_draft' => true,

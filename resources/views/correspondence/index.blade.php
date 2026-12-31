@@ -72,6 +72,9 @@
                                 class="pp-thread-link flex items-baseline justify-between gap-4 px-4 py-4 sm:px-8">
                                 <span class="pp-serif font-medium uppercase min-w-0 break-words pp-ink">{{ $circular->name }}</span>
                                 <span @class(['pp-mono text-xs shrink-0 pp-muted', 'font-bold' => $circular->hasUnread])>
+                                    @if ($circular->draftCount)
+                                        {{ trans_choice('Draft|:count drafts', $circular->draftCount, ['count' => $circular->draftCount]) }} ·
+                                    @endif
                                     {{ trans_choice(':count letter|:count letters', $circular->letterCount, ['count' => $circular->letterCount]) }}{{ $circular->hasUnread ? ' · '.__('Unread') : '' }}
                                 </span>
                             </a>

@@ -1,3 +1,4 @@
+@props(['leftCircular' => null])
 <div class="relative mt-6 mx-auto w-fit max-w-full">
     <div class="inline-flex items-baseline max-w-full">
         <label for="recipient_name" class="pp-serif shrink-0 italic pp-letter-text mr-3">{{ __('To') }}</label>
@@ -18,27 +19,31 @@
         </span>
     </div>
     <input type="hidden" name="recipient_id" x-model="recipientId">
+    <input type="hidden" name="circular_id" x-model="circularId">
 
     <ul id="recipient-options" role="listbox" x-show="open" x-cloak
         class="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto bg-[var(--paper-card)] border border-[var(--line)] shadow-lg">
-        <template x-for="(user, index) in results" :key="user.id">
+        <template x-for="(user, index) in results" :key="(user.circular ? 'circular-' : '') + user.id">
             <li role="option" :id="'recipient-' + index" :aria-selected="active === index"
                 @mousedown.prevent @click="select(user)" :class="active === index && 'underline font-bold'"
                 class="px-4 py-3 break-words hover:underline cursor-pointer">
                 <span x-text="user.name"></span>
-                <span class="text-sm" x-text="user.username ? '@' + user.username : '#' + user.id"></span>
+                <span class="text-sm" x-text="user.circular ? '(circular)' : user.username ? '@' + user.username : '#' + user.id"></span>
             </li>
         </template>
     </ul>
     <p class="text-sm" role="status" x-text="searchStatus"></p>
-    <p class="text-sm text-center break-all" x-show="recipientId && !open" x-cloak
-        x-text="username ? '@' + username : '#' + recipientId"></p>
+    <p class="text-sm text-center break-all" x-show="hasRecipient() && !open" x-cloak
+        x-text="recipientDetail()"></p>
 
     <p x-show="recipientProblem" x-cloak x-text="recipientProblem" role="alert"
         class="mt-2 text-sm text-[var(--error-red)]"></p>
     @error('recipient_id')
         <p class="mt-2 text-sm text-[var(--error-red)]">{{ $message }}</p>
     @enderror
+    @if ($leftCircular)
+        <p class="mt-2 text-sm text-[var(--error-red)]" x-show="!hasRecipient()">{{ __("You're no longer in “:name”, so this letter needs a new recipient.", ['name' => $leftCircular->name]) }}</p>
+    @endif
     @if (session('recipientWarning'))
         <p class="mt-2 text-sm text-[var(--error-red)]">{{ session('recipientWarning') }}</p>
     @endif

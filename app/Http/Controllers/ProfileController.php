@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\SendAccountDeletionLink;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Message;
 use App\Models\User;
 use App\Support\LetterText;
 use Illuminate\Http\RedirectResponse;
@@ -79,9 +80,10 @@ public function confirmDestroy(Request $request, User $user, AnonymizeUser $anon
         $user = $request->user();
 
 
-$sent = $user->sentMessages()->whereNull('journal_date')->with('recipient')->orderBy('created_at')->get()
+$sent = $user->sentMessages()->whereNull('journal_date')->with(['recipient', 'circular'])->orderBy('created_at')->get()
     ->map(fn ($m) => [
-        'to' => $m->recipient->name ?? __('Deleted Account'),
+        'to' => $m->circular->name ?? $m->recipient->name ?? __('Deleted Account'),
+        'to_circular' => $m->circular_id !== null,
         'body' => LetterText::plain($m->body),
         'enclosures' => $m->enclosures ?? [],
         'is_draft' => $m->is_draft,
@@ -90,9 +92,14 @@ $sent = $user->sentMessages()->whereNull('journal_date')->with('recipient')->ord
         'delivered_at' => $m->delivered_at?->toIso8601String(),
     ]);
 
-$received = $user->receivedMessages()->whereNull('journal_date')->delivered()->with('sender')->orderBy('delivered_at')->get()
+// Letters to a circular count as received by everyone in it but the writer.
+$received = Message::visibleTo($user)->delivered()->whereNull('journal_date')
+    ->where(fn ($letters) => $letters->where('recipient_id', $user->id)
+        ->orWhere(fn ($q) => $q->whereNotNull('circular_id')->where('sender_id', '!=', $user->id)))
+    ->with(['sender', 'circular'])->orderBy('delivered_at')->get()
     ->map(fn ($m) => [
         'from' => $m->sender->name ?? __('Deleted Account'),
+        'circular' => $m->circular?->name,
         'body' => LetterText::plain($m->body),
         'enclosures' => $m->enclosures ?? [],
         'delivered_at' => $m->delivered_at?->toIso8601String(),

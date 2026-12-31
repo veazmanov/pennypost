@@ -44,7 +44,10 @@ class CorrespondenceController extends Controller
             ->count();
 
         $circulars = $request->user()->circulars()
-            ->withCount(['letters as letterCount' => fn ($letters) => $letters->visibleTo($userId)])
+            ->withCount([
+                'letters as letterCount' => fn ($letters) => $letters->visibleTo($userId),
+                'letters as draftCount' => fn ($letters) => $letters->drafts()->where('sender_id', $userId),
+            ])
             ->withExists(['letters as hasUnread' => fn ($letters) => $letters->delivered()
                 ->where('sender_id', '!=', $userId)
                 ->whereColumn('messages.delivered_at', '>', 'circular_user.last_read_at')])

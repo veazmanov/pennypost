@@ -1,10 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="pp-serif font-semibold text-xl pp-ink break-words">{{ $circular->name }}</h2>
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+            <h2 class="pp-serif font-semibold text-xl pp-ink break-words min-w-0">{{ $circular->name }}</h2>
+            <a href="{{ route('messages.create', ['circular' => $circular->id]) }}" class="pp-btn pp-btn-solid">
+                {{ __('Write') }}
+                <x-icons.pen />
+            </a>
+        </div>
     </x-slot>
 
     <div class="py-6 sm:py-12">
         <div class="pp-content-wrap space-y-6">
+            <x-sealed-notice />
+
             <details class="pp-paper-card p-4 sm:p-6" @if ($members->count() === 1 || $errors->any()) open @endif>
                 <summary class="pp-mono text-xs cursor-pointer">
                     {{ trans_choice(':count member|:count members', $members->count(), ['count' => $members->count()]) }}
@@ -36,6 +44,11 @@
                 </form>
             </details>
 
+            @foreach ($drafts as $draft)
+                <x-draft-card :draft="$draft" />
+            @endforeach
+
+            @if ($letters->isNotEmpty() || $drafts->isEmpty())
             <div class="pp-letter-plain pp-letter-bleed">
                 @forelse ($letters as $letter)
                     <div id="letter-{{ $letter->id }}" class="pp-letter-entry px-4 py-8 sm:p-12">
@@ -53,7 +66,7 @@
                             <span class="uppercase" style="margin-left: 0.75rem;">{{ $circular->name }}</span>
                         </p>
 
-                        <p class="mt-8 whitespace-pre-wrap pp-serif pp-letter-text">{{ $letter->body }}</p>
+                        <p class="mt-8 whitespace-pre-wrap pp-serif pp-letter-text">{{ \App\Support\LetterText::html($letter->body) }}</p>
 
                         <p class="mt-8 text-right pp-serif pp-letter-text">[{{ $letter->sender->name }}]</p>
 
@@ -73,6 +86,7 @@
                     <div class="px-4 py-8 sm:p-12 text-sm pp-muted">{{ __('Nothing here yet.') }}</div>
                 @endforelse
             </div>
+            @endif
 
             @if ($letters->hasPages())
                 <nav aria-label="Letter history" class="flex flex-wrap gap-4 mt-6">

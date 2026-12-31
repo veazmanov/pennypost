@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class SealLetter
 {
-    public function __invoke(User $sender, Message $message, array $validated): void
+    public function __invoke(User $sender, Message $message, array $validated, ?int $circularId = null): void
     {
-        if ($sender->can('journal') && (int) $validated['recipient_id'] === $sender->id) {
+        if ($circularId === null && $sender->can('journal') && (int) $validated['recipient_id'] === $sender->id) {
             $message->body = $validated['body'];
             $message->enclosures = $validated['enclosures'] ?? null;
             DB::transaction(fn () => $message->appendToJournal($sender, today()->toDateString()));
@@ -21,7 +21,8 @@ class SealLetter
         $sealedAt = now();
         $message->sender_id = $sender->id;
         $message->fill([
-            'recipient_id' => $validated['recipient_id'],
+            'recipient_id' => $circularId === null ? $validated['recipient_id'] : null,
+            'circular_id' => $circularId,
             'body' => $validated['body'],
             'enclosures' => ! empty($validated['enclosures']) ? $validated['enclosures'] : null,
             'is_draft' => false,

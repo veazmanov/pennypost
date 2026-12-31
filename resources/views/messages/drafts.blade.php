@@ -17,8 +17,11 @@
                     <div class="flex items-baseline justify-between gap-4 flex-wrap">
                         <a href="{{ route('messages.edit', $draft) }}" class="pp-thread-link">
                             <span class="pp-serif font-medium pp-ink">
-                                {{ $draft->recipient->name ?? __('No recipient yet') }}
+                                {{ $draft->recipient->name ?? $draft->circular->name ?? __('No recipient yet') }}
                             </span>
+                            @if ($draft->circular)
+                                <span class="pp-mono text-xs pp-muted">{{ __('Circular') }}</span>
+                            @endif
                         </a>
                         <span class="pp-mono text-xs pp-muted">
                             {{ __('Last touched') }} {{ $draft->updated_at->diffForHumans() }}

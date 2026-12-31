@@ -51,23 +51,10 @@
                 @endif
 
                 <div class="flex-1 min-w-0" style="max-width: 57.5rem;">
-                    @if (session('status') === 'message-sent')
-                        <div class="pp-stamp-badge text-sm mb-4">
-                            {{ __('Sealed! Your letter will arrive on :day the :date.', [
-                                'day' => session('deliveryDayName'),
-                                'date' => session('deliveryDayOrdinal'),
-                            ]) }}
-                        </div>
-                    @endif
+                    <x-sealed-notice />
 
                     @foreach ($drafts as $draft)
-                        <a href="{{ route('messages.edit', $draft) }}" class="pp-paper-card block p-4 sm:p-6 mb-4">
-                            <p class="pp-mono text-xs pp-muted">
-                                {{ __('Draft') }} · {{ $draft->updated_at->diffForHumans() }}
-                            </p>
-                            <p class="pp-serif text-xl break-words line-clamp-3 my-2">{{ $draft->body !== '' ? \App\Support\LetterText::html($draft->body) : __('Empty draft') }}</p>
-                            <span class="pp-link text-sm">{{ __('Continue writing') }} →</span>
-                        </a>
+                        <x-draft-card :draft="$draft" />
                     @endforeach
 
                     @if ($letters->isNotEmpty() || $drafts->isEmpty())

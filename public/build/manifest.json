@@ -8,7 +8,7 @@
     "name": "start"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CSSKgOSR.css",
+    "file": "assets/app-9nn9KjEB.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -72,7 +72,7 @@
     ]
   },
   "resources/js/write.js": {
-    "file": "assets/write-By3noSIE.js",
+    "file": "assets/write-1eOsBOmq.js",
     "name": "write",
     "src": "resources/js/write.js",
     "isEntry": true,
