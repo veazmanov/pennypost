@@ -1,14 +1,17 @@
 import { autosave } from './compose/autosave';
 import { recipient } from './compose/recipient';
+import { letterEditor } from './editor';
 
 export default function compose(options) {
-    const { letter, messages } = options;
+    const { letter, messages, maxLength } = options;
+    let editor; // kept out of Alpine's reactive data, which would wrap its DOM nodes
     return {
         ...recipient(options),
         ...autosave(options),
         get toSelf() { return Number(this.recipientId) === letter.authorId; },
         body: letter.body,
         enclosureUrls: letter.enclosures,
+        italic: false,
         fullscreen: false,
         submitting: false,
         bodyProblem: '',
@@ -18,6 +21,20 @@ export default function compose(options) {
                 document.body.classList.toggle('pp-fullscreen-editor', value);
             });
 
+            editor = letterEditor(this.$refs.body, {
+                value: this.body,
+                maxLength,
+                onInput: (body) => { this.body = body; },
+                onItalicChange: (italic) => {
+                    if (italic === this.italic) return;
+                    this.italic = italic;
+                    // The buttons in the page header live outside this component.
+                    window.dispatchEvent(new CustomEvent('italic-state', { detail: italic }));
+                },
+            });
+            // Restoring or discarding a local copy changes the letter from outside.
+            this.$watch('body', (body) => { if (body !== editor.value) editor.value = body; });
+
             this.startAutosave();
             const announce = () => window.dispatchEvent(new CustomEvent('journal-mode', { detail: this.toSelf }));
             this.$watch('recipientId', announce);
@@ -25,22 +42,9 @@ export default function compose(options) {
 
             this.$watch('recipientId', (id) => { if (id) this.recipientProblem = ''; });
             this.$watch('body', (body) => { if (body.trim()) this.bodyProblem = ''; });
-
-            this.$watch('body', () => this.$nextTick(() => this.fitBody()));
-            window.addEventListener('resize', () => this.fitBody());
-            this.$nextTick(() => this.fitBody());
         },
 
-        // Grows the letter's textarea to fit what's written, so the page scrolls
-        // rather than the box. Collapsing it to measure can jump the page, so the
-        // scroll position is put back afterwards.
-        fitBody() {
-            const el = this.$refs.body;
-            const scrollY = window.scrollY;
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-            window.scrollTo(0, scrollY);
-        },
+        toggleItalic() { editor.toggleItalic(); },
 
         submitLetter(intent) {
             this.$refs.intent.value = intent;

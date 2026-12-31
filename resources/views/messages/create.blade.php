@@ -12,7 +12,7 @@
             </div>
 
             {{-- On phones these move to the sticky bar at the foot of the letter. --}}
-            <div class="hidden sm:flex items-center gap-3" x-data="{ submitting: false, toSelf: false }" @journal-mode.window="toSelf = $event.detail"
+            <div class="hidden sm:flex items-center gap-3" x-data="{ submitting: false, toSelf: false, italic: false }" @italic-state.window="italic = $event.detail" @journal-mode.window="toSelf = $event.detail"
                 x-on:letter-submitting.window="submitting = true">
                 <button type="button" @click="$dispatch('toggle-fullscreen')" class="pp-btn pp-btn-ghost"
                     :disabled="submitting">
@@ -38,6 +38,7 @@
                     'enclosures' => old('enclosures', $letter->enclosures ?? []),
                     'updatedAt' => $letter->updated_at?->getTimestampMs(),
                 ],
+                'maxLength' => config('pennypost.max_letter_length'),
                 'hasOldInput' => session()->hasOldInput(),
                 'storageKeyPrefix' => 'pp-letter:'.auth()->id().':',
                 'urls' => [
@@ -58,6 +59,7 @@
         @endphp
         <div class="pp-content-wrap" x-data="compose(@js($compose))"
             x-on:toggle-fullscreen.window="fullscreen = !fullscreen"
+            x-on:toggle-italic.window="toggleItalic()"
             x-on:save-draft.window="submitLetter('draft')"
             x-on:request-send.window="requestSend()"
             x-on:keydown.escape.window="if (fullscreen && !$refs.confirmSend.open) fullscreen = false">
@@ -112,11 +114,11 @@
                     <x-compose.recipient />
 
                     <div class="mt-8">
-                        <label for="body" class="sr-only">{{ __('Your letter') }}</label>
-                        <textarea id="body" placeholder="Start your letter here…" name="body" rows="10"
-                            maxlength="{{ config('pennypost.max_letter_length') }}"
-                            x-ref="body" x-model="body"
-                            class="pp-textarea-plain pp-serif mt-3 text-[1.25rem] leading-[1.75]"></textarea>
+                        <span id="body-label" class="sr-only">{{ __('Your letter') }}</span>
+                        <div x-ref="body" role="textbox" aria-multiline="true" aria-labelledby="body-label"
+                            data-placeholder="Start your letter here…" aria-placeholder="Start your letter here…"
+                            class="pp-letter-editor pp-serif mt-3 text-[1.25rem] leading-[1.75]"></div>
+                        <input type="hidden" name="body" :value="body">
                         <p x-show="bodyProblem" x-cloak x-text="bodyProblem" role="alert"
                             class="mt-2 text-sm text-[var(--error-red)]"></p>
                         @error('body')

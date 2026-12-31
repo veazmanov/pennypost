@@ -5,7 +5,7 @@
 }
 
 .pp-input-line--flush:focus,
-.pp-textarea-plain:focus {
+.pp-letter-editor:focus {
     outline: 2px solid var(--ink-soft);
     outline-offset: 4px;
 }

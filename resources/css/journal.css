@@ -4,7 +4,7 @@
     color-scheme: light;
 }
 
-.pp-journal-paper :is(input, textarea:not(.pp-textarea-plain)) {
+.pp-journal-paper :is(input, textarea) {
     background: transparent;
     border-color: var(--ink-soft);
     color: var(--ink);

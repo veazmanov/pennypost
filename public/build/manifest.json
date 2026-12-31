@@ -1,10 +1,14 @@
 {
+  "_editor-DLJPzOoM.js": {
+    "file": "assets/editor-DLJPzOoM.js",
+    "name": "editor"
+  },
   "_start-DJkEjx-H.js": {
     "file": "assets/start-DJkEjx-H.js",
     "name": "start"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BT1I2fgv.css",
+    "file": "assets/app-CSSKgOSR.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -58,21 +62,23 @@
     ]
   },
   "resources/js/journal-page.js": {
-    "file": "assets/journal-page-BkFMKnT1.js",
+    "file": "assets/journal-page-DkY0Fr0h.js",
     "name": "journal-page",
     "src": "resources/js/journal-page.js",
     "isEntry": true,
     "imports": [
-      "_start-DJkEjx-H.js"
+      "_start-DJkEjx-H.js",
+      "_editor-DLJPzOoM.js"
     ]
   },
   "resources/js/write.js": {
-    "file": "assets/write-Dakaehcy.js",
+    "file": "assets/write-DUSDoe6O.js",
     "name": "write",
     "src": "resources/js/write.js",
     "isEntry": true,
     "imports": [
-      "_start-DJkEjx-H.js"
+      "_start-DJkEjx-H.js",
+      "_editor-DLJPzOoM.js"
     ]
   }
 }

@@ -1,5 +1,6 @@
 @props(['mobile' => false, 'header' => false])
 
+<x-italic-button @click="$dispatch('toggle-italic')" />
 <button type="button" class="pp-btn pp-btn-ghost" :disabled="submitting"
     @click="$dispatch('save-draft')">
     {{ __('Save draft') }}
