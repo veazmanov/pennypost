@@ -109,6 +109,7 @@ $received = Message::visibleTo($user)->delivered()->whereNull('journal_date')
             'exported_at' => now()->toIso8601String(),
             'account' => [
                 'name' => $user->name,
+                'username' => $user->username,
                 'email' => $user->email,
                 'member_since' => $user->created_at->toIso8601String(),
             ],

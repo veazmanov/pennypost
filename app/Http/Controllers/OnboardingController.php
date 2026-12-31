@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Username;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +20,11 @@ class OnboardingController extends Controller
             'name' => ['required', 'string', 'max:255'],
         ]);
 
-        $request->user()->update(['name' => $validated['name']]);
+        $user = $request->user();
+        $user->update([
+            'name' => $validated['name'],
+            'username' => $user->username ?? Username::from($validated['name']),
+        ]);
 
         return redirect()->intended(route('correspondence.index', absolute: false));
     }

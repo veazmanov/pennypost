@@ -282,3 +282,29 @@ test('the account export includes circular letters you may read', function () {
         ->and($export['sent_and_draft_letters'])->toHaveCount(1)
         ->and($export['sent_and_draft_letters'][0])->toMatchArray(['to' => 'The Reading Group', 'to_circular' => true, 'body' => 'From Grace.']);
 });
+
+test('adding someone suggests people by name or username who are not in yet', function () {
+    [$ada, $isla, $stranger] = [
+        User::factory()->create(['name' => 'Ada', 'username' => 'countess']),
+        User::factory()->create(['name' => 'Isla Fairweather', 'username' => null]),
+        User::factory()->create(['name' => 'Zed']),
+    ];
+    $circular = circularWith($ada);
+    $find = fn (string $q) => $this->actingAs($ada)->getJson(route('users.search', ['not_in' => $circular->id, 'q' => $q]))->assertOk()->json('*.name');
+
+    expect($find('@isla'))->toBe(['Isla Fairweather'])
+        ->and($find('countess'))->toBe([])   // already in
+        ->and($find('reading'))->toBe([]);   // circulars can't be members
+    $this->actingAs($stranger)->getJson('/users/search?q=@countess')->assertJsonFragment(['name' => 'Ada']);
+    $this->getJson(route('users.search', ['not_in' => $circular->id, 'q' => 'a']))->assertNotFound();
+});
+
+test('a picked suggestion adds exactly that person, even with a shared name', function () {
+    $ada = User::factory()->create();
+    [, $second] = User::factory()->count(2)->create(['name' => 'Sam']);
+    $circular = circularWith($ada);
+
+    $this->actingAs($ada)->post(route('circulars.members.store', $circular), ['member' => 'Sam', 'member_id' => $second->id])->assertSessionHasNoErrors();
+
+    expect($circular->members()->pluck('users.id')->sort()->values()->all())->toBe([$ada->id, $second->id]);
+});

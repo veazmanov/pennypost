@@ -67,8 +67,14 @@ class CircularController extends Controller
     {
         Gate::authorize('view', $circular);
 
-        $request->validate(['member' => ['required', 'string', 'max:255']]);
-        $circular->addMember($this->findMember($request->input('member')));
+        $request->validate([
+            'member' => ['required', 'string', 'max:255'],
+            'member_id' => ['nullable', 'integer'], // set when they picked a suggestion
+        ]);
+        $picked = $request->filled('member_id')
+            ? User::query()->whereNotNull('name')->find($request->integer('member_id'))
+            : null;
+        $circular->addMember($picked ?? $this->findMember($request->input('member')));
 
         return to_route('circulars.show', $circular);
     }
@@ -99,7 +105,7 @@ class CircularController extends Controller
         }
 
         throw ValidationException::withMessages(['member' => $byName->isEmpty()
-            ? __("We couldn't find that person. Type their full name or their @username.")
-            : __('More than one person has that name. Type their @username instead.')]);
+            ? __("We couldn't find that person. Pick them from the suggestions, or type their full name or @username.")
+            : __('More than one person has that name. Pick the right one from the suggestions.')]);
     }
 }

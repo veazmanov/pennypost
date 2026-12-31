@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Support\Username;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -12,9 +13,9 @@ class ProfileUpdateRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'username' => $this->filled('username') ? Str::lower(trim($this->input('username'))) : null,
-        ]);
+        if ($this->filled('username')) {
+            $this->merge(['username' => Str::lower(ltrim(trim((string) $this->input('username')), '@'))]);
+        }
     }
 
     /**
@@ -35,13 +36,15 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'username' => [
-                'nullable',
+                'sometimes',
+                'required',
                 'string',
-                'min:3',
-                'max:30',
+                'min:'.Username::MIN,
+                'max:'.Username::MAX,
                 'regex:/^[a-z0-9_-]+$/',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'public_profile' => ['sometimes', 'boolean'],
         ];
     }
 }

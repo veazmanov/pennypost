@@ -25,7 +25,7 @@ export function recipient({ letter, urls }) {
         // Names aren't unique, so this says which person, or that it's a group.
         recipientDetail() {
             if (this.circularId) return '(circular)';
-            return this.username ? '@' + this.username : '#' + this.recipientId;
+            return this.username ? '@' + this.username : '';
         },
 
         dismissSearch() {
@@ -46,7 +46,9 @@ export function recipient({ letter, urls }) {
             if (!query) return;
             this.searchStatus = 'Searching…';
             try {
-                const response = await fetch(`${urls.search}?q=${encodeURIComponent(query)}`, { headers: { Accept: 'application/json' } });
+                const url = new URL(urls.search);
+                url.searchParams.set('q', query);
+                const response = await fetch(url, { headers: { Accept: 'application/json' } });
                 if (!response.ok) throw new Error();
                 const data = await response.json();
                 if (version !== this.searchVersion) return;

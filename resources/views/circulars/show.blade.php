@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout script="resources/js/circular.js">
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4 flex-wrap">
             <h2 class="pp-serif font-semibold text-xl pp-ink break-words min-w-0">{{ $circular->name }}</h2>
@@ -27,14 +27,30 @@
                         </li>
                     @endforeach
                 </ul>
-                <form method="POST" action="{{ route('circulars.members.store', $circular) }}" class="mt-4 space-y-3">
+                @php($picker = [
+                    'letter' => ['recipientName' => old('member', ''), 'recipientId' => '', 'circularId' => '', 'username' => null],
+                    'urls' => ['search' => route('users.search', ['not_in' => $circular->id])],
+                ])
+                <form method="POST" action="{{ route('circulars.members.store', $circular) }}" class="mt-4 space-y-3"
+                    x-data="memberPicker(@js($picker))">
                     @csrf
                     <label for="member" class="pp-field-label">{{ __('Add someone') }}</label>
-                    <input id="member" name="member" type="text" class="pp-input w-full" value="{{ old('member') }}"
-                        placeholder="{{ __('Full name or @username') }}" autocomplete="off" required>
+                    <div class="relative">
+                        <input id="member" name="member" type="text" class="pp-input w-full" value="{{ old('member') }}"
+                            placeholder="{{ __('Name or @username') }}" autocomplete="off" required
+                            :value="query" @input="query = $event.target.value; search()"
+                            role="combobox" aria-autocomplete="list" aria-controls="recipient-options"
+                            :aria-expanded="open" :aria-activedescendant="active >= 0 ? 'recipient-' + active : null"
+                            @keydown.down.prevent="moveOption(1)" @keydown.up.prevent="moveOption(-1)"
+                            @keydown.escape.stop="dismissSearch()" @blur="dismissSearch()"
+                            @keydown.enter="if (open && (active >= 0 || !recipientId)) { $event.preventDefault(); select(results[Math.max(active, 0)]) }">
+                        <x-recipient-options class="w-full" />
+                    </div>
+                    <input type="hidden" name="member_id" :value="recipientId">
                     <x-input-error :messages="$errors->get('member')" />
                     <p class="text-sm pp-muted">{{ __('New members can read every letter already delivered to this circular.') }}</p>
-                    <button class="pp-btn pp-btn-solid">{{ __('Add') }}</button>
+                    <button class="pp-btn pp-btn-ghost">{{ __('Add') }}</button>
+                    <span class="text-sm pp-muted ml-2" x-show="recipientId && !open" x-cloak x-text="query + ' ' + recipientDetail()"></span>
                 </form>
                 <form method="POST" action="{{ route('circulars.leave', $circular) }}" class="mt-4 text-right"
                     onsubmit="return confirm(@js(__('Leave this circular? You will no longer see its letters.')))">

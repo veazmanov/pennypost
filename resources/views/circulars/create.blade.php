@@ -11,7 +11,7 @@
                 <label for="name" class="pp-field-label">{{ __('Name') }}</label>
                 <input id="name" name="name" type="text" class="pp-input w-full" value="{{ old('name') }}" maxlength="120" required autofocus>
                 <x-input-error :messages="$errors->get('name')" />
-                <button class="pp-btn pp-btn-solid">{{ __('Create circular') }}</button>
+                <button class="pp-btn pp-btn-ghost">{{ __('Create circular') }}</button>
             </form>
         </div>
     </div>

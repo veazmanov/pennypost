@@ -11,12 +11,13 @@ class UserDirectoryController extends Controller
     public function index(Request $request): View
     {
         $userId = $request->user()->id;
-        $query = trim((string) $request->query('q', ''));
+        $query = ltrim(trim((string) $request->query('q', '')), '@');
 
         $people = User::query()
             ->where('id', '!=', $userId)
             ->whereNotNull('name')
-            ->when($query !== '', fn ($builder) => $builder->where('name', 'like', "%{$query}%"))
+            ->when($query !== '', fn ($builder) => $builder->where(fn ($q) => $q
+                ->where('name', 'like', "%{$query}%")->orWhere('username', 'like', "%{$query}%")))
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();

@@ -15,6 +15,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'username' => fn (array $attributes) => $attributes['name'] === null ? null : 'user-'.Str::lower(Str::random(12)),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'remember_token' => Str::random(10),

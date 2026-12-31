@@ -22,18 +22,7 @@
     <input type="hidden" name="recipient_id" x-model="recipientId">
     <input type="hidden" name="circular_id" x-model="circularId">
 
-    <ul id="recipient-options" role="listbox" x-show="open" x-cloak
-        class="absolute z-10 mt-1 left-1/2 -translate-x-1/2 w-max min-w-full sm:min-w-80 max-w-[calc(100vw-2rem)] max-h-60 overflow-y-auto bg-[var(--paper-card)] border border-[var(--line)] shadow-lg">
-        <template x-for="(user, index) in results" :key="(user.circular ? 'circular-' : '') + user.id">
-            <li role="option" :id="'recipient-' + index" :aria-selected="active === index"
-                @mousedown.prevent @click="select(user)" :class="active === index && 'underline font-bold'"
-                class="px-4 py-3 break-words hover:underline cursor-pointer">
-                <span x-text="user.name"></span>
-                <span class="text-sm"><span class="opacity-40" x-text="user.circular ? '' : user.username ? '@' : '#'"></span><span x-text="user.circular ? '(circular)' : user.username || user.id"></span></span>
-            </li>
-        </template>
-    </ul>
-    <p class="text-sm" role="status" x-text="searchStatus"></p>
+    <x-recipient-options class="mt-1 left-1/2 -translate-x-1/2 w-max min-w-full sm:min-w-80 max-w-[calc(100vw-2rem)]" />
 
     <p x-show="recipientProblem" x-cloak x-text="recipientProblem" role="alert"
         class="mt-2 text-sm text-[var(--error-red)]"></p>

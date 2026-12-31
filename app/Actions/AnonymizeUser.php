@@ -30,6 +30,7 @@ class AnonymizeUser
             'email_verified_at' => null,
             'remember_token' => null,
             'username' => null,
+            'public_profile' => false,
         ])->save();
 
         if (! $user->trashed()) {

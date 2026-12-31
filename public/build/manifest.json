@@ -3,6 +3,10 @@
     "file": "assets/editor-DLJPzOoM.js",
     "name": "editor"
   },
+  "_recipient-CjY3kWM1.js": {
+    "file": "assets/recipient-CjY3kWM1.js",
+    "name": "recipient"
+  },
   "_start-DJkEjx-H.js": {
     "file": "assets/start-DJkEjx-H.js",
     "name": "start"
@@ -61,6 +65,16 @@
       "_start-DJkEjx-H.js"
     ]
   },
+  "resources/js/circular.js": {
+    "file": "assets/circular-NBusxVIo.js",
+    "name": "circular",
+    "src": "resources/js/circular.js",
+    "isEntry": true,
+    "imports": [
+      "_start-DJkEjx-H.js",
+      "_recipient-CjY3kWM1.js"
+    ]
+  },
   "resources/js/journal-page.js": {
     "file": "assets/journal-page-DkY0Fr0h.js",
     "name": "journal-page",
@@ -72,12 +86,13 @@
     ]
   },
   "resources/js/write.js": {
-    "file": "assets/write-BgItAfz1.js",
+    "file": "assets/write-CXUivVvK.js",
     "name": "write",
     "src": "resources/js/write.js",
     "isEntry": true,
     "imports": [
       "_start-DJkEjx-H.js",
+      "_recipient-CjY3kWM1.js",
       "_editor-DLJPzOoM.js"
     ]
   }

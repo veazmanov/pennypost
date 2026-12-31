@@ -34,7 +34,7 @@
                     <div>
                         <h3 class="pp-stamp-title">{{ __('Account information') }}</h3>
                         <p class="pp-stamp-body">
-                            {{ __('Your email address, and the name you choose to sign your letters with. That\'s the entire account — no phone number, no address, no payment details.') }}
+                            {{ __('Your email address, the name you choose to sign your letters with, and a username made from it, which you can change. That\'s the entire account — no phone number, no address, no payment details.') }}
                         </p>
                     </div>
                     <div>

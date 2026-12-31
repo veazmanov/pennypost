@@ -13,6 +13,7 @@ class PublicProfileController extends Controller
         $profile = User::query()
             ->where('username', Str::lower($username))
             ->whereNotNull('name')
+            ->where('public_profile', true)
             ->firstOrFail();
 
         return view('profile.public', ['profile' => $profile]);

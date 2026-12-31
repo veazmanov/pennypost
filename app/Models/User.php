@@ -19,6 +19,7 @@ class User extends Authenticatable
         'name',
         'email',
         'username',
+        'public_profile',
     ];
 
     protected $hidden = [
@@ -29,6 +30,7 @@ class User extends Authenticatable
     {
         return [
             'journal_enabled' => 'boolean',
+            'public_profile' => 'boolean',
             'email_verified_at' => 'datetime',
         ];
     }
