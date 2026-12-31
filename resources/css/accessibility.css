@@ -4,10 +4,14 @@
     outline-offset: 3px;
 }
 
-.pp-input-line--flush:focus,
-.pp-letter-editor:focus {
+.pp-input-line--flush:focus {
     outline: 2px solid var(--ink-soft);
     outline-offset: 4px;
+}
+
+/* The cursor shows where you are; a box around a whole letter is too much. */
+.pp-letter-editor:focus {
+    outline: none;
 }
 
 .pp-input-line--flush:placeholder-shown {
