@@ -139,6 +139,13 @@ test('the migration gives existing members usernames and keeps public pages as t
         ->and($second->fresh()->username)->toBe('sam-smith-2')
         ->and($unnamed->fresh()->username)->toBeNull();
 
+    // Running it again after stopping halfway: the column is there, the usernames aren't.
+    User::whereKey([$first->id, $second->id])->update(['username' => null]);
+    User::query()->update(['public_profile' => false]);
+    $migration->up();
+    expect($first->fresh()->username)->toBe('sam-smith')
+        ->and(User::where('public_profile', true)->pluck('username')->all())->toBe(['victor']);
+
     $migration->down();
     expect(User::whereNotNull('username')->pluck('username')->all())->toBe(['victor']);
     $migration->up();

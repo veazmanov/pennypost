@@ -1,3 +1,5 @@
+import { escape } from '../editor';
+
 // Mixed into the same Alpine scope as the writer and recipient fields.
 export function autosave({ letter, justSaved, hasOldInput, storageKeyPrefix, urls, messages }) {
     return {
@@ -71,6 +73,7 @@ export function autosave({ letter, justSaved, hasOldInput, storageKeyPrefix, url
         payload() {
             return {
                 body: this.body,
+                italics: true, // see EscapeLettersFromOldPages.php
                 recipient_id: this.recipientId || null,
                 circular_id: this.circularId || null,
                 recipient_name: this.query,
@@ -200,7 +203,7 @@ export function autosave({ letter, justSaved, hasOldInput, storageKeyPrefix, url
 
         saveLocal() {
             try {
-                localStorage.setItem(this.storageKey, JSON.stringify({ ...this.snapshot(), savedAt: Date.now() }));
+                localStorage.setItem(this.storageKey, JSON.stringify({ ...this.snapshot(), italics: true, savedAt: Date.now() }));
             } catch (e) {}
         },
 
@@ -210,7 +213,10 @@ export function autosave({ letter, justSaved, hasOldInput, storageKeyPrefix, url
                 stored = JSON.parse(localStorage.getItem(this.storageKey));
             } catch (e) {}
 
-            if (!stored || typeof stored.body !== 'string' || stored.body === '' || stored.body === this.body) return;
+            if (!stored || typeof stored.body !== 'string') return;
+            // Kept since before letters had italics, so its asterisks are just asterisks.
+            if (!stored.italics) stored.body = escape(stored.body);
+            if (stored.body === '' || stored.body === this.body) return;
             // Older than what the server has (e.g. edited since on another device).
             if (letter.updatedAt && stored.savedAt < letter.updatedAt) return;
 

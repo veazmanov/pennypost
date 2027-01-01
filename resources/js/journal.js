@@ -54,7 +54,7 @@ export function journalNote(createUrl, url, version, day, body) {
                         'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
                         'X-Requested-With': 'XMLHttpRequest',
                     },
-                    body: JSON.stringify({ day, body, version: this.version }),
+                    body: JSON.stringify({ day, body, italics: true, version: this.version }),
                     signal: controller.signal,
                 });
                 if (!response.ok) throw new Error('Journal save failed');

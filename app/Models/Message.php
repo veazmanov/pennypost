@@ -48,6 +48,21 @@ class Message extends Model
         ];
     }
 
+    /**
+     * Call first in a transaction that saves over a draft. Writing the row takes
+     * the database's write lock, so the draft can't be sealed (say, from another
+     * tab) between this check and the save.
+     */
+    public function claimDraft(): void
+    {
+        if (! $this->exists) {
+            return;
+        }
+
+        abort_unless(static::whereKey($this->getKey())->drafts()->update(['is_draft' => true]) === 1, 404);
+        $this->refresh();
+    }
+
     public function marks(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(JournalMark::class);

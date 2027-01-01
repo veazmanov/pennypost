@@ -60,3 +60,21 @@ test('the migration keeps asterisks in existing letters as they were', function 
     $migration->down();
     expect($letter->refresh()->body)->toBe($typed);
 });
+
+test('asterisks from a page opened before italics existed stay asterisks', function () {
+    $user = User::factory()->create(['journal_enabled' => true]);
+    $this->actingAs($user);
+
+    $this->postJson(route('messages.autosave.store'), ['body' => '2 *3* 4'])->assertOk();
+    $letter = Message::sole();
+    expect($letter->body)->toBe('2 \*3\* 4');
+
+    $this->putJson(route('messages.autosave.update', $letter), ['body' => '2 *3* 4', 'italics' => true])->assertOk();
+    expect($letter->fresh()->body)->toBe('2 *3* 4');
+
+    $this->put(route('messages.update', $letter), ['body' => '*old*'])->assertRedirect();
+    expect($letter->fresh()->body)->toBe('\*old\*');
+
+    $this->postJson(route('journal.store'), ['day' => today()->toDateString(), 'body' => '*old*'])->assertOk();
+    expect($user->journalEntries()->sole()->body)->toBe('\*old\*');
+});

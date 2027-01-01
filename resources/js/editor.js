@@ -5,7 +5,7 @@
 const MARKUP = /\\([\\*])|\*((?:[^*\\\n]|\\[\\*]|\\(?![\\*]))+)\*/g;
 const BLOCKED = /^(format(?!Italic)|insert(Ordered|Unordered|Horizontal|Link))/;
 
-const escape = (text) => text.replace(/[\\*]/g, '\\$&');
+export const escape = (text) => text.replace(/[\\*]/g, '\\$&');
 const unescape = (text) => text.replace(/\\([\\*])/g, '$1');
 
 function renderLine(line) {

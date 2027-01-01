@@ -146,7 +146,7 @@ test('a member can seal a letter to a circular, which travels like any other', f
 
     $this->actingAs($ada)->get($page)->assertSee(route('messages.create', ['circular' => $circular->id]));
     $this->get(route('messages.create', ['circular' => $circular->id]))->assertOk()->assertSee('The Reading Group');
-    $this->post('/messages', ['intent' => 'send', 'circular_id' => $circular->id, 'body' => 'Dear *all*'])->assertRedirect($page);
+    $this->post('/messages', ['intent' => 'send', 'circular_id' => $circular->id, 'italics' => 1, 'body' => 'Dear *all*'])->assertRedirect($page);
 
     $letter = Message::sole();
     expect($letter->circular_id)->toBe($circular->id)
@@ -307,4 +307,22 @@ test('a picked suggestion adds exactly that person, even with a shared name', fu
     $this->actingAs($ada)->post(route('circulars.members.store', $circular), ['member' => 'Sam', 'member_id' => $second->id])->assertSessionHasNoErrors();
 
     expect($circular->members()->pluck('users.id')->sort()->values()->all())->toBe([$ada->id, $second->id]);
+});
+
+test('a typed name that could be two people adds neither', function () {
+    $ada = User::factory()->create();
+    $circular = Circular::create(['name' => 'The Reading Group']);
+    $circular->addMember($ada);
+    $named = User::factory()->create(['name' => 'Alice', 'username' => 'alice-smith']);
+    $other = User::factory()->create(['name' => 'Someone Else', 'username' => 'alice']);
+    $add = fn (array $data) => $this->actingAs($ada)->post(route('circulars.members.store', $circular), $data);
+
+    $add(['member' => 'Alice'])->assertSessionHasErrors('member');
+    // A picked suggestion that has gone isn't swapped for someone with the same name.
+    $add(['member' => 'alice-smith', 'member_id' => 999999])->assertSessionHasErrors('member');
+    expect($circular->members()->pluck('users.id')->all())->toBe([$ada->id]);
+
+    $add(['member' => '@Alice'])->assertSessionHasNoErrors();
+    $add(['member' => 'alice-smith'])->assertSessionHasNoErrors();
+    expect($circular->members()->count())->toBe(3);
 });

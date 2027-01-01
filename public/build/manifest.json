@@ -1,6 +1,6 @@
 {
-  "_editor-DLJPzOoM.js": {
-    "file": "assets/editor-DLJPzOoM.js",
+  "_editor-C0WcVomg.js": {
+    "file": "assets/editor-C0WcVomg.js",
     "name": "editor"
   },
   "_recipient-CjY3kWM1.js": {
@@ -76,24 +76,24 @@
     ]
   },
   "resources/js/journal-page.js": {
-    "file": "assets/journal-page-DkY0Fr0h.js",
+    "file": "assets/journal-page-5RQKTUoc.js",
     "name": "journal-page",
     "src": "resources/js/journal-page.js",
     "isEntry": true,
     "imports": [
       "_start-DJkEjx-H.js",
-      "_editor-DLJPzOoM.js"
+      "_editor-C0WcVomg.js"
     ]
   },
   "resources/js/write.js": {
-    "file": "assets/write-CXUivVvK.js",
+    "file": "assets/write-Bw6-wS05.js",
     "name": "write",
     "src": "resources/js/write.js",
     "isEntry": true,
     "imports": [
       "_start-DJkEjx-H.js",
-      "_recipient-CjY3kWM1.js",
-      "_editor-DLJPzOoM.js"
+      "_editor-C0WcVomg.js",
+      "_recipient-CjY3kWM1.js"
     ]
   }
 }

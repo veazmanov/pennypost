@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\JournalController;
+use App\Http\Middleware\EscapeLettersFromOldPages;
 use App\Http\Controllers\PublicProfileController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\ProfileController;
@@ -54,8 +55,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/days', 'days')->name('days');
         Route::put('/title', 'title')->name('title');
-        Route::post('/', 'store')->name('store');
-        Route::put('/{entry}', 'store')->name('update');
+        Route::middleware(EscapeLettersFromOldPages::class)->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::put('/{entry}', 'store')->name('update');
+        });
         Route::delete('/{entry}', 'destroy')->name('destroy');
     });
 
@@ -74,12 +77,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/messages/drafts', [MessageController::class, 'drafts'])->name('messages.drafts');
     Route::get('/messages/create', [MessageController::class, 'create'])->name('messages.create');
     Route::get('/messages/{message}/edit', [MessageController::class, 'edit'])->name('messages.edit');
-    Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
-    Route::middleware('throttle:120,1')->group(function () {
+    Route::post('/messages', [MessageController::class, 'store'])->middleware(EscapeLettersFromOldPages::class)->name('messages.store');
+    Route::middleware(['throttle:120,1', EscapeLettersFromOldPages::class])->group(function () {
         Route::post('/messages/autosave', [MessageController::class, 'autosaveStore'])->name('messages.autosave.store');
         Route::put('/messages/{message}/autosave', [MessageController::class, 'autosaveUpdate'])->name('messages.autosave.update');
     });
-    Route::put('/messages/{message}', [MessageController::class, 'update'])->name('messages.update');
+    Route::put('/messages/{message}', [MessageController::class, 'update'])->middleware(EscapeLettersFromOldPages::class)->name('messages.update');
     Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
     Route::get('/messages/{message}/download/{format}', [MessageController::class, 'download'])
         ->whereIn('format', ['pdf', 'txt'])

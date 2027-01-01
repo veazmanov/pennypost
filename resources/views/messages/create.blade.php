@@ -74,6 +74,7 @@
                     :action="formAction" @submit="onSubmit($event)">
                     @csrf
                     <input type="hidden" name="intent" x-ref="intent" value="draft">
+                    <input type="hidden" name="italics" value="1">
                     {{-- Bound rather than @method, because an autosave can turn a new letter into a draft. --}}
                     <input type="hidden" name="_method" value="PUT" :disabled="!draftId" @disabled(! $letter->exists)>
 

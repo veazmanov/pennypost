@@ -143,3 +143,22 @@ test('recipient search keeps duplicate exact names together ahead of partial mat
         ->assertJsonPath('0.username', 'samone')->assertJsonPath('1.username', 'samtwo')
         ->assertJsonMissingPath('0.email');
 });
+
+test('a save that overlaps sealing leaves the sealed letter alone', function () {
+    $ada = User::factory()->create();
+    $grace = User::factory()->create();
+    $circular = \App\Models\Circular::create(['name' => 'The Reading Group']);
+    $circular->addMember($ada);
+    $draft = Message::factory()->draft()->for($ada, 'sender')->for($grace, 'recipient')->create(['body' => 'Approved']);
+    $staleSave = Message::find($draft->id);
+    $staleSeal = Message::find($draft->id);
+
+    app(\App\Actions\SealLetter::class)($ada, $draft, ['recipient_id' => $grace->id, 'body' => 'Approved']);
+    $sealed = $draft->fresh()->getAttributes();
+
+    expect(fn () => app(\App\Actions\SaveDraft::class)($staleSave, $ada->id, null, $circular->id, 'Changed', []))
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class)
+        ->and(fn () => app(\App\Actions\SealLetter::class)($ada, $staleSeal, ['body' => 'Changed'], $circular->id))
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class)
+        ->and($draft->fresh()->getAttributes())->toBe($sealed);
+});

@@ -14,9 +14,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->boolean('public_profile')->default(false);
-        });
+        // SQLite keeps the new column if the next step fails, and then this has to run again.
+        if (! Schema::hasColumn('users', 'public_profile')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->boolean('public_profile')->default(false);
+            });
+        }
 
         DB::transaction(function () {
             DB::table('users')->whereNotNull('username')->update(['public_profile' => true]);

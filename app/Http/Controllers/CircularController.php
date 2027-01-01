@@ -71,10 +71,9 @@ class CircularController extends Controller
             'member' => ['required', 'string', 'max:255'],
             'member_id' => ['nullable', 'integer'], // set when they picked a suggestion
         ]);
-        $picked = $request->filled('member_id')
-            ? User::query()->whereNotNull('name')->find($request->integer('member_id'))
-            : null;
-        $circular->addMember($picked ?? $this->findMember($request->input('member')));
+        $circular->addMember($request->filled('member_id')
+            ? User::query()->whereNotNull('name')->find($request->integer('member_id')) ?? $this->memberNotFound()
+            : $this->findMember($request->input('member')));
 
         return to_route('circulars.show', $circular);
     }
@@ -88,24 +87,34 @@ class CircularController extends Controller
         return to_route('correspondence.index');
     }
 
-    /** By @username, or by full name when only one member has it. */
+    /**
+     * By @username, or by full name or username when that fits only one person.
+     * A new member can read every past letter, so never guess between two.
+     */
     private function findMember(string $typed): User
     {
         $typed = mb_strtolower(trim($typed));
         $members = User::query()->whereNotNull('name');
 
-        $byUsername = (clone $members)->whereRaw('LOWER(username) = ?', [ltrim($typed, '@')])->first();
-        if ($byUsername) {
-            return $byUsername;
+        if (str_starts_with($typed, '@')) {
+            return $members->where('username', substr($typed, 1))->first() ?? $this->memberNotFound();
         }
 
-        $byName = $members->whereRaw('LOWER(TRIM(name)) = ?', [$typed])->limit(2)->get();
-        if ($byName->count() === 1) {
-            return $byName->first();
+        $matches = $members->where(fn ($query) => $query
+            ->whereRaw('LOWER(TRIM(name)) = ?', [$typed])->orWhere('username', $typed))->limit(2)->get();
+        if ($matches->count() > 1) {
+            throw ValidationException::withMessages([
+                'member' => __('That could be more than one person. Pick the right one from the suggestions.'),
+            ]);
         }
 
-        throw ValidationException::withMessages(['member' => $byName->isEmpty()
-            ? __("We couldn't find that person. Pick them from the suggestions, or type their full name or @username.")
-            : __('More than one person has that name. Pick the right one from the suggestions.')]);
+        return $matches->first() ?? $this->memberNotFound();
+    }
+
+    private function memberNotFound(): never
+    {
+        throw ValidationException::withMessages([
+            'member' => __("We couldn't find that person. Pick them from the suggestions, or type their full name or @username."),
+        ]);
     }
 }
