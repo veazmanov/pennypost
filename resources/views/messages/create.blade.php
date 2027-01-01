@@ -78,8 +78,8 @@
                     <input type="hidden" name="_method" value="PUT" :disabled="!draftId" @disabled(! $letter->exists)>
 
                     <div class="flex items-baseline justify-between gap-4 px-0.5">
-                        {{-- Names aren't unique, so this says which person was picked, or that it's a circular. --}}
-                        <p class="pp-serif break-all" x-show="hasRecipient()" x-cloak><span class="opacity-40" x-show="username">@</span><span x-text="circularId ? '(circular)' : username"></span></p>
+                        {{-- Names aren't unique, so this says which person was picked. --}}
+                        <p class="pp-serif break-all" x-show="username" x-cloak><span class="opacity-40">@</span><span x-text="username"></span></p>
                         <p class="pp-serif pp-muted ml-auto shrink-0">
                             {{ now()->format('j F Y') }}
                         </p>
